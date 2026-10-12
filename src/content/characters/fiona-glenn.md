@@ -1,5 +1,5 @@
 ---
-date: 2026-05-07
+date: 2026-10-10
 type: encyclopedia
 tags:
   - natg
@@ -29,7 +29,9 @@ player: "Liz"
 
 ## Background
 
-Raised in a Starfleet environment; the service was the shape of her world before she chose it for herself. Early in her career she lost someone close to her — the specifics are her own, but the aftermath is visible: a Value about finding herself far from home, and a stubborn insistence that where there is life, there is hope, which implies she's argued herself back from the opposite position at least once. Whatever it was, it's part of why she's here rather than somewhere easier.
+Grew up on a busy colony in a Starfleet family; the service was the shape of her world before she chose it for herself. Her career has run through both science and medicine, and her curiosity has never respected the line between them.
+
+During the Dominion War she served alongside [[vhamel-zh-thenyr]].
 
 Later in her career she shared an encounter with [[velin-razar]] — something that didn't resolve cleanly, didn't file neatly, and hasn't stopped being interesting. The event is still open. Fiona is probably the one who has done the most follow-up thinking about it.
 
@@ -98,6 +100,8 @@ Uniform · Communicator · Tricorder · Phaser Type-2
 
 - **[[amani]]** — Old friends, history predating the campaign. Warm and genuine; Amani tends to step in when Fiona's social wake needs managing.
 - **[[velin-razar]]** — Shared a Career Event: both present for an anomalous encounter that didn't resolve. Carrying the same open question differently.
+- **[[vhamel-zh-thenyr]]** — Served together during the Dominion War. They travelled to Outpost 428 together on the runabout from Starbase 23.
+- **[[sid-mercer]]** — A recent connection, not an Academy one. The details are theirs to tell.
 
 ---
 

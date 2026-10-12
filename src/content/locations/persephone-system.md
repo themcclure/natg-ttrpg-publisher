@@ -1,5 +1,5 @@
 ---
-date: 2026-05-07
+date: 2026-10-10
 type: encyclopedia
 tags:
   - natg
@@ -20,8 +20,8 @@ container: "persephone-sector"
 **Controlling faction:** [[federation]]
 **Status:** Active
 
-**Primary star:** M4V — Red Dwarf, Main Sequence (flare-active)
-**Companion stars:** Two M-type main sequence + one M IV sub-giant (slowly expanding)
+**Primary star:** M4V, red dwarf, main sequence (flare-active)
+**Companion stars:** two M-type main sequence, plus one M IV sub-giant (slowly expanding)
 **System phenomena:** Dispersed asteroid cloud (circumbinary stable zone)
 **Coordinates:** lx 16, ly 15 (Persephone Sector)
 
@@ -29,17 +29,28 @@ container: "persephone-sector"
 
 ## Profile
 
-A quadruple red dwarf system. The gravitational environment of four stars means no stable planetary zone exists close in — the bulk of the system is a thick, dispersed debris cloud in the outer circumbinary stable zone. [[outpost-428]] is embedded in that debris cloud.
+A quadruple red dwarf system: three main sequence stars and one sub-giant that is slowly expanding toward its end state, all orbiting a shared barycenter. Four stars make for a chaotic gravitational environment. There is no stable planetary zone between the primary's tight inner orbits and the outer region where the four stars act as a single mass.
 
-From inside the system, the sky is never fully dark. The three companion stars appear as reddish points; the sub-giant resolves as a slightly expanded disc. The system is old, dim, and quietly hostile.
+From inside the system, the sky is never fully dark. Two of the companions show as bright reddish points, and the sub-giant resolves as a slightly expanded disc. It is the largest light source after the primary, but still far dimmer than Sol seen from Earth. The system is old, dim, and quietly hostile.
 
-The debris cloud provides natural sensor occlusion — an asset for the outpost and a navigational hazard for newcomers. Starfleet-charted approach lanes exist; vessels without that data must come in slow.
+The outer debris cloud is thick enough to work against sensors. Instruments strain on approach, and ships leaving through the field can be hard to track. After the Docking Bay standoff, the KSF *Drassek* left through the asteroids and sensors lost her heading. The approach to [[outpost-428]] is a well-charted lane. Without that chart, a ship would have to pick its way in at a crawl.
 
-The primary star's flare activity is periodic but not precisely predictable. Significant flare events can disrupt communications and complicate EVA operations.
+---
+
+## System Structure
+
+### Circumstellar Zone (M4V primary)
+Only tight, fast orbits are possible here. A single rocky world survives. The companion stars' gravity scoured everything else out early in the system's history.
+
+### Chaos Zone
+The region between the circumstellar zone and the outer circumbinary zone. It is gravitationally scoured and nothing persists here.
+
+### Circumbinary Stable Zone (outer)
+At this distance the four stars act as a single gravitational mass. A thick, dispersed debris cloud fills this zone. It is made of the remnants of planetesimals that never accreted cleanly. Outpost 428 is embedded here.
 
 ---
 
 ## Sub-locations
 
-- **Persephone I** — hot mineral world, tight circumstellar orbit around M4V primary
-- **[[outpost-428]]** — Federation outpost embedded in the outer debris cloud
+- **Persephone I**: hot mineral world in a tight circumstellar orbit around the M4V primary
+- **[[outpost-428]]**: Federation outpost embedded in the outer debris cloud

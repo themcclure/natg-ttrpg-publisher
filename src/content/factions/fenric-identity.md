@@ -7,7 +7,7 @@ tags:
   - faction
   - fenric
 title: "Fenric Identity"
-summary: "Indigenous sentient species of Fenric II; highly heat-sensitive, territorial, recently contacted."
+summary: "Long-lived communal mustelids of Fenric III; a century caught between Varanid and Kheth, fiercely protective of their identity."
 kind: "indigenous"
 ---
 

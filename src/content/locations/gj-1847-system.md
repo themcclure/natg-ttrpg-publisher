@@ -7,7 +7,7 @@ tags:
   - location
   - system
 title: "GJ 1847 System"
-summary: "Kheth Confederacy home system; recovering from a catastrophe that displaced most of the population."
+summary: "Kheth Confederacy home system; a dim, resource-depleted binary dense with old, hard-worked infrastructure."
 kind: "system"
 sovereignty: "Kheth Confederacy"
 container: "persephone-sector"

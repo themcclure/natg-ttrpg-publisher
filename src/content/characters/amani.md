@@ -1,5 +1,5 @@
 ---
-date: 2026-05-07
+date: 2026-10-10
 type: encyclopedia
 tags:
   - natg
@@ -18,7 +18,7 @@ player: "Vivien"
 
 **Player:** Vivien
 **Pronouns:** she/her
-**Rank:** Commander *(confirm with Vivien)*
+**Rank:** Lieutenant Commander
 **Species:** Risian
 **Assignment:** Outpost 428 — overnight shift, Science Officer
 **Reputation:** —
@@ -73,7 +73,7 @@ Persuasion · Hostage Negotiation · Disguise · Martial Arts · Diplomacy · Sh
 
 **Shared Joy** *(Exploration Guide p.14, v2 confirmed)* — When taking a break to recover Stress via a pastime, you may invite an ally to join. If they join: you both recover up to 10 Stress (instead of 8), and immediately add 2 to the group Momentum pool.
 
-**Unconventional Thinking** — During any Challenge or Extended Task using the Scientific Method, if the hypothesis is "outside the box": reduce task Difficulty by 1. *(V2 confirmation pending.)*
+**Unconventional Thinking** — During any Challenge or Extended Task using the Scientific Method, if the hypothesis is "outside the box": reduce task Difficulty by 1. Req: Science 3+, Insight 9+. *(V2 confirmation pending.)*
 
 **Peaceful Existence** — When attempting to dissuade an individual or group from resorting to conflict: reduce Difficulty by 1. *(V2 confirmation pending.)*
 
@@ -95,6 +95,7 @@ Uniform · Communicator · Tricorder *(Phaser carry: confirm with Vivien)*
 
 - **[[velin-razar]]** — Met during shuttle pilot training pre-campaign. Built genuine rapport; arriving at the same posting felt like continuity.
 - **[[fiona-glenn]]** — Old friends, history predating the campaign. Dynamic is warm and genuine; Amani tends to step in when Fiona's social wake needs managing.
+- **[[sid-mercer]]** — Starfleet Academy: both took part in the same hostage negotiation training scenario, with Amani as the negotiator. Sid's role in the exercise is still to be defined.
 
 ---
 

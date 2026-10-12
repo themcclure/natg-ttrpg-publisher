@@ -1,5 +1,5 @@
 ---
-date: 2026-05-07
+date: 2026-10-10
 type: encyclopedia
 tags:
   - natg
@@ -30,11 +30,11 @@ player: "Brian"
 
 ## Background
 
-Grew up on starships and starbases — Starfleet was the context before it was ever a choice. Son of Admiral Mercer; the family name carries weight in the service. His own Academy career ended in a quietly managed exit after an ethics violation, which is a matter of record for anyone who looks. He's been working as a contractor since — trade background, commercial experience, a practical understanding of how things move and who moves them.
+Grew up on starships and starbases — Starfleet was the context before it was ever a choice. Son of Admiral Mercer; the family name carries weight in the service, and it travels further than he might like. His own Academy career ended in a quietly managed exit after an ethics violation, which is a matter of record for anyone who looks. He's been working as a contractor since — trade background, commercial experience, a practical understanding of how things move and who moves them.
 
-He was mentored early in his career by someone who shaped his approach to the work; the shape of that influence is visible in how he operates. He's also been in a situation where command fell to him unexpectedly and he had to make it work. Both events are his to elaborate on.
+He's been in a situation where command fell to him unexpectedly and he had to make it work. The details are his to tell.
 
-He arrived at Outpost 428 a few months ahead of the current crew. The posting framed itself as an opportunity; he's been treating it that way.
+He arrived at Outpost 428 a couple of months ahead of the current crew.
 
 ---
 
@@ -98,7 +98,8 @@ Uniform · Communicator · Tricorder · Phaser Type-2
 
 ## Connections
 
-*(Pending confirmation with Brian)*
+- **[[amani]]** — Starfleet Academy: both took part in the same hostage negotiation training scenario, with Amani as the negotiator. Sid's role in the exercise is still to be defined.
+- **[[fiona-glenn]]** — A recent connection, not an Academy one. The details are theirs to tell.
 
 ---
 

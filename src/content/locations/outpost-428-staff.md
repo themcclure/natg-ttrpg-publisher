@@ -30,6 +30,8 @@ The operational heart of Outpost 428, located in the tower section. The 360-degr
 
 Shift stations ring the perimeter; the center floor is open. An open staircase leads up to the Director's Office — sound carries, and there is no private conversation on the floor. An express turbolift in the corner runs directly to the Docking Bay, bypassing main corridors.
 
+Service access runs down into the original prefab layer beneath the Tower. The Nexus itself is a Phase 3-era build, but its Jefferies tubes are the old prefab conduits: smaller than modern standard because space was at a premium, which is part of why Fortate Kheth maintenance crews work them comfortably on all fours. The Nexus has its own technician crew ("you're the lower decks; they're the lower, lower decks"). In S01E01 a plasma conduit in one of these tubes shorted and caught fire, trapping young Bahr Fortate; the cause was aged insulation and deferred maintenance.
+
 ---
 
 ## Director's Office
