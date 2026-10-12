@@ -45,7 +45,8 @@ const timelineSchema = base.extend({
 });
 
 // Handouts: markdown only. PDFs in the same tree are enumerated separately
-// by src/lib/content.ts#listPdfHandouts since they carry no frontmatter.
+// by src/lib/content.ts#listPdfHandouts (from the sync-written manifest)
+// since they carry no frontmatter.
 const handoutSchema = base.extend({
   episode: z.string().optional(), // derived from parent folder if absent (R-F-11)
   kind: z.string().optional(),

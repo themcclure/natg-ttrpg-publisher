@@ -159,7 +159,7 @@ Folder: `handouts/S##E##/` (R-F-11). Entries are in-world documents — either m
 
 ### PDF handouts (`*.pdf`)
 
-PDFs carry no frontmatter. They are surfaced on their episode page as a download link with filename and size (R-F-31). No schema applies; the loader only needs to record existence and parent episode.
+PDFs carry no frontmatter. They are surfaced on their episode page as a download link with filename and size (R-F-31). No schema applies; the loader only needs to record existence and parent episode. Because sync flattens PDFs into `public/_assets/`, the parent episode is recorded at sync time in `src/content/handouts/_pdf-handouts.json` (see [02-architecture.md § Sync](02-architecture.md#sync-npm-run-sync)).
 
 ---
 

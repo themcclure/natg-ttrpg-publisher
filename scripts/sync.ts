@@ -3,7 +3,7 @@
  * NATG sync: copies supported files from the source vault into src/content/.
  * Implements R-F-01 through R-F-06. See specs/01-requirements.md.
  */
-import { readdir, stat, mkdir, rm, copyFile } from 'node:fs/promises';
+import { readdir, stat, mkdir, rm, copyFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -54,6 +54,17 @@ interface SyncCounts {
 // warn on collisions (e.g. two PDFs named the same in different episodes).
 const seenAssetBasenames = new Map<string, string>();
 
+// PDFs under handouts/S##E##/ lose their episode folder when flattened into
+// public/_assets/. Record the association here and write it to a manifest
+// that src/lib/content.ts#listPdfHandouts reads (R-F-31).
+interface PdfHandoutRecord {
+  episode: string;
+  filename: string;
+  size: number;
+}
+const pdfHandouts: PdfHandoutRecord[] = [];
+const pdfManifestPath = resolve(destDir, 'handouts', '_pdf-handouts.json');
+
 async function main(): Promise<void> {
   const started = Date.now();
   const source = config.sourcePath;
@@ -76,6 +87,7 @@ async function main(): Promise<void> {
   await rm(astroProjectCache, { recursive: true, force: true });
   await rm(astroDataCache, { recursive: true, force: true });
   seenAssetBasenames.clear();
+  pdfHandouts.length = 0;
 
   // Warn about unknown top-level folders (R-F-04).
   const topLevel = await readdir(source, { withFileTypes: true });
@@ -96,6 +108,7 @@ async function main(): Promise<void> {
     assetCollisions: 0,
   };
   await walk(source, source, counts);
+  await writePdfManifest();
 
   const elapsed = Date.now() - started;
   console.log('');
@@ -156,6 +169,10 @@ async function walk(root: string, current: string, counts: SyncCounts): Promise<
       const s = await stat(srcPath);
       counts.assetBytes += s.size;
       counts.assetsCopied++;
+      const episode = handoutEpisode(relPath);
+      if (ext === '.pdf' && episode) {
+        pdfHandouts.push({ episode, filename: entry.name, size: s.size });
+      }
     } else {
       const destPath = join(destDir, relPath);
       await mkdir(dirname(destPath), { recursive: true });
@@ -187,6 +204,21 @@ function isSeasonMetaPath(relPath: string): boolean {
   // Normalize separators for cross-platform match.
   const normalized = relPath.split(/[\\/]/).join('/');
   return /^episodes\/S\d{2}\/_season\.md$/.test(normalized);
+}
+
+/** Returns S##E## for a file directly inside handouts/S##E##/, else null. */
+function handoutEpisode(relPath: string): string | null {
+  const normalized = relPath.split(/[\\/]/).join('/');
+  const m = normalized.match(/^handouts\/(S\d{2}E\d{2})\/[^/]+$/);
+  return m ? (m[1] ?? null) : null;
+}
+
+async function writePdfManifest(): Promise<void> {
+  pdfHandouts.sort((a, b) =>
+    a.episode === b.episode ? a.filename.localeCompare(b.filename) : a.episode.localeCompare(b.episode),
+  );
+  await mkdir(dirname(pdfManifestPath), { recursive: true });
+  await writeFile(pdfManifestPath, JSON.stringify(pdfHandouts, null, 2) + '\n');
 }
 
 function formatBytes(bytes: number): string {

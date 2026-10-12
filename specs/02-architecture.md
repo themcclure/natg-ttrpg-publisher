@@ -48,6 +48,7 @@ Key invariant: **`src/content/` is the build-time source of truth.** The externa
 3. Recursively walk the source (see R-F-03) and route files by type:
    - **Markdown** (`.md`) → `src/content/<relPath>` (preserving folder structure).
    - **Assets** (images, PDFs) → `public/_assets/<basename>` (flat by basename per ADR-0002). The vault's organizational structure for assets — whether they sit in `images/` or alongside markdown in a collection folder — is collapsed to a single flat URL space at serve time.
+   - **PDF handout manifest** → `src/content/handouts/_pdf-handouts.json`. Flattening drops the `handouts/S##E##/` folder that ties a PDF to its episode, so sync records `{episode, filename, size}` for every PDF directly inside a `handouts/S##E##/` folder and writes the list here. Episode pages read it to list PDF handouts (R-F-31). Generated on every sync, never hand-edited; it is part of the `src/content/` build artifact.
 4. Skip files starting with `_` or `.`; skip any `CLAUDE.md` at any depth. Preserve `episodes/S##/_season.md` (leading underscore but name-matched).
 5. Print a summary: files copied per collection, bytes, asset basename collisions, duration.
 6. Exit non-zero if the source path is missing or unreadable.

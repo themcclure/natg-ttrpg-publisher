@@ -1,7 +1,7 @@
 /**
  * Build-time content helpers that Astro's content collection API doesn't cover:
  *  - Season-meta files (_season.md) are loaded outside of collections.
- *  - PDF handouts are enumerated directly from the filesystem.
+ *  - PDF handouts are listed from the manifest written by `npm run sync`.
  *  - Episode IDs are extracted from handout paths.
  *
  * All paths are resolved relative to the Astro project root rather than this
@@ -11,14 +11,14 @@
  * convention as link-index.ts).
  */
 
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import matter from 'gray-matter';
 
 const contentRoot = resolve(process.cwd(), 'src/content');
 const episodesRoot = resolve(contentRoot, 'episodes');
-const handoutsRoot = resolve(contentRoot, 'handouts');
+const pdfManifestPath = resolve(contentRoot, 'handouts', '_pdf-handouts.json');
 
 export interface SeasonMeta {
   season: string;       // canonical form, e.g. "S00"
@@ -57,37 +57,19 @@ export async function listSeasons(): Promise<SeasonMeta[]> {
 
 export interface PdfHandout {
   episode: string;     // e.g. "S00E01"
-  filename: string;    // e.g. "briefing-packet.pdf"
+  filename: string;    // e.g. "briefing-packet.pdf"; served at /_assets/<filename>
   size: number;        // bytes
-  path: string;        // absolute path on disk
 }
 
 /**
  * Lists PDF handouts, optionally scoped to a single episode (R-F-31).
- * Returns an empty array if the handouts/ tree is missing.
+ * Sync flattens PDFs into public/_assets/, so the episode association comes
+ * from the manifest sync writes. Returns an empty array if it is missing.
  */
 export async function listPdfHandouts(episode?: string): Promise<PdfHandout[]> {
-  if (!existsSync(handoutsRoot)) return [];
-  const episodeDirs = episode
-    ? [episode]
-    : (await readdir(handoutsRoot, { withFileTypes: true }))
-        .filter((e) => e.isDirectory() && /^S\d{2}E\d{2}$/.test(e.name))
-        .map((e) => e.name)
-        .sort();
-
-  const results: PdfHandout[] = [];
-  for (const ep of episodeDirs) {
-    const epDir = resolve(handoutsRoot, ep);
-    if (!existsSync(epDir)) continue;
-    const files = await readdir(epDir);
-    for (const f of files) {
-      if (!f.toLowerCase().endsWith('.pdf')) continue;
-      const p = resolve(epDir, f);
-      const s = await stat(p);
-      results.push({ episode: ep, filename: f, size: s.size, path: p });
-    }
-  }
-  return results;
+  if (!existsSync(pdfManifestPath)) return [];
+  const all = JSON.parse(await readFile(pdfManifestPath, 'utf8')) as PdfHandout[];
+  return episode ? all.filter((p) => p.episode === episode) : all;
 }
 
 /**
