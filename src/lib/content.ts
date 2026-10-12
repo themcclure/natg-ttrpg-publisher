@@ -4,18 +4,19 @@
  *  - PDF handouts are enumerated directly from the filesystem.
  *  - Episode IDs are extracted from handout paths.
  *
- * All paths are resolved relative to the repo root so these helpers work
- * regardless of where they're imported from.
+ * All paths are resolved relative to the Astro project root rather than this
+ * file's path. Astro bundles src/lib modules into dist/.prerender/chunks/
+ * during build, so `import.meta.url` doesn't point back to src/ there.
+ * process.cwd() is the project root throughout `npm run build` (same
+ * convention as link-index.ts).
  */
 
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import matter from 'gray-matter';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const contentRoot = resolve(repoRoot, 'src/content');
+const contentRoot = resolve(process.cwd(), 'src/content');
 const episodesRoot = resolve(contentRoot, 'episodes');
 const handoutsRoot = resolve(contentRoot, 'handouts');
 
