@@ -1,0 +1,967 @@
+{
+  "id": "persephone-sector",
+  "title": "Persephone Sector",
+  "meta": {
+    "audience": "player",
+    "generated": "2026-12-09",
+    "units": "light-years; days at warp factor (v = w^(10/3) c)",
+    "warps": [
+      1.5,
+      2,
+      3,
+      5,
+      9
+    ],
+    "dropped": 0
+  },
+  "sector": {
+    "size_ly": [
+      20,
+      20
+    ],
+    "anchor": "persephone-system",
+    "anchor_label": "Outpost 428"
+  },
+  "systems": [
+    {
+      "slug": "fenric-system",
+      "name": "Fenric's Star",
+      "abbrev": "FS",
+      "faction": "Fenric Identity",
+      "summary": "Navigation junction near the Geometry edge; hosts a Kheth refugee community on Fenric II.",
+      "coords": [
+        13.0,
+        13.0
+      ],
+      "stars": [
+        {
+          "spectral": "K7IV",
+          "color": "#ffd5a8"
+        },
+        {
+          "spectral": "MV",
+          "color": "#ffbf7a"
+        }
+      ],
+      "href": "/encyclopedia/locations/fenric-system/"
+    },
+    {
+      "slug": "gj-1847-system",
+      "name": "GJ-1847",
+      "abbrev": "KC",
+      "faction": "Kheth Confederacy",
+      "summary": "Kheth Confederacy home system; a dim, resource-depleted binary dense with old, hard-worked infrastructure.",
+      "coords": [
+        8.0,
+        16.0
+      ],
+      "stars": [
+        {
+          "spectral": "M7V",
+          "color": "#ffae59"
+        },
+        {
+          "spectral": "K5V",
+          "color": "#ffdcb8"
+        }
+      ],
+      "href": "/encyclopedia/locations/gj-1847-system/"
+    },
+    {
+      "slug": "isolationist-system",
+      "name": "Illari",
+      "abbrev": "IS",
+      "faction": "Illari Sphere",
+      "summary": "Home of the Illari Sphere; unauthorized border crossing triggers immediate escalating enforcement.",
+      "coords": [
+        12.0,
+        11.0
+      ],
+      "stars": [
+        {
+          "spectral": "M4V",
+          "color": "#ffbf7a"
+        },
+        {
+          "spectral": "KV",
+          "color": "#ffe0c0"
+        }
+      ],
+      "href": "/encyclopedia/locations/isolationist-system/"
+    },
+    {
+      "slug": "kelvar-system",
+      "name": "Kelvar",
+      "abbrev": "KR",
+      "faction": "Kelvari Reflection",
+      "summary": "Kelvari Reflection colony system; offshoot Varanid culture maintaining independence and distinct identity.",
+      "coords": [
+        11.0,
+        9.0
+      ],
+      "stars": [
+        {
+          "spectral": "M3V",
+          "color": "#ffc586"
+        }
+      ],
+      "href": "/encyclopedia/locations/kelvar-system/"
+    },
+    {
+      "slug": "persephone-system",
+      "name": "Persephone",
+      "abbrev": "P",
+      "faction": "Federation",
+      "summary": "Quadruple red dwarf system with a large debris cloud; home to Outpost 428.",
+      "coords": [
+        16.0,
+        15.0
+      ],
+      "stars": [
+        {
+          "spectral": "M4V",
+          "color": "#ffbf7a"
+        },
+        {
+          "spectral": "MV",
+          "color": "#ffbf7a"
+        },
+        {
+          "spectral": "MIV",
+          "color": "#ffc280"
+        },
+        {
+          "spectral": "MV",
+          "color": "#ffbf7a"
+        }
+      ],
+      "href": "/encyclopedia/locations/persephone-system/"
+    },
+    {
+      "slug": "salend-system",
+      "name": "Salend",
+      "abbrev": null,
+      "faction": "Salendi",
+      "summary": "Inhabited by the pre-warp Salendi; human-like appearance noted; Federation contact status sensitive.",
+      "coords": [
+        11.0,
+        12.0
+      ],
+      "stars": [
+        {
+          "spectral": "G4VI",
+          "color": "#fff1e9"
+        }
+      ],
+      "href": "/encyclopedia/locations/salend-system/"
+    },
+    {
+      "slug": "varanidia-system",
+      "name": "Varanidia",
+      "abbrev": "VA",
+      "faction": "Varanid Authority",
+      "summary": "Home system of the Varanid Authority; established industrial and diplomatic infrastructure.",
+      "coords": [
+        17.0,
+        11.0
+      ],
+      "stars": [
+        {
+          "spectral": "G6V",
+          "color": "#ffefe4"
+        }
+      ],
+      "href": "/encyclopedia/locations/varanidia-system/"
+    }
+  ],
+  "spokes": [
+    {
+      "from": "fenric-system",
+      "to": "persephone-system",
+      "distance_ly": 3.606,
+      "days": {
+        "1.5": 340.872,
+        "2": 130.656,
+        "3": 33.819,
+        "5": 6.161,
+        "9": 0.868
+      }
+    },
+    {
+      "from": "gj-1847-system",
+      "to": "persephone-system",
+      "distance_ly": 8.062,
+      "days": {
+        "1.5": 762.212,
+        "2": 292.155,
+        "3": 75.621,
+        "5": 13.777,
+        "9": 1.942
+      }
+    },
+    {
+      "from": "isolationist-system",
+      "to": "persephone-system",
+      "distance_ly": 5.657,
+      "days": {
+        "1.5": 534.804,
+        "2": 204.99,
+        "3": 53.059,
+        "5": 9.666,
+        "9": 1.363
+      }
+    },
+    {
+      "from": "kelvar-system",
+      "to": "persephone-system",
+      "distance_ly": 7.81,
+      "days": {
+        "1.5": 738.387,
+        "2": 283.023,
+        "3": 73.257,
+        "5": 13.346,
+        "9": 1.881
+      }
+    },
+    {
+      "from": "persephone-system",
+      "to": "salend-system",
+      "distance_ly": 5.831,
+      "days": {
+        "1.5": 551.263,
+        "2": 211.298,
+        "3": 54.692,
+        "5": 9.964,
+        "9": 1.404
+      }
+    },
+    {
+      "from": "persephone-system",
+      "to": "varanidia-system",
+      "distance_ly": 4.123,
+      "days": {
+        "1.5": 389.802,
+        "2": 149.411,
+        "3": 38.673,
+        "5": 7.046,
+        "9": 0.993
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "from": "fenric-system",
+      "to": "gj-1847-system",
+      "distance_ly": 5.831,
+      "days": {
+        "1.5": 551.263,
+        "2": 211.298,
+        "3": 54.692,
+        "5": 9.964,
+        "9": 1.404
+      }
+    },
+    {
+      "from": "fenric-system",
+      "to": "isolationist-system",
+      "distance_ly": 2.236,
+      "days": {
+        "1.5": 211.4,
+        "2": 81.029,
+        "3": 20.974,
+        "5": 3.821,
+        "9": 0.539
+      }
+    },
+    {
+      "from": "fenric-system",
+      "to": "kelvar-system",
+      "distance_ly": 4.472,
+      "days": {
+        "1.5": 422.799,
+        "2": 162.059,
+        "3": 41.947,
+        "5": 7.642,
+        "9": 1.077
+      }
+    },
+    {
+      "from": "fenric-system",
+      "to": "persephone-system",
+      "distance_ly": 3.606,
+      "days": {
+        "1.5": 340.872,
+        "2": 130.656,
+        "3": 33.819,
+        "5": 6.161,
+        "9": 0.868
+      }
+    },
+    {
+      "from": "fenric-system",
+      "to": "salend-system",
+      "distance_ly": 2.236,
+      "days": {
+        "1.5": 211.4,
+        "2": 81.029,
+        "3": 20.974,
+        "5": 3.821,
+        "9": 0.539
+      }
+    },
+    {
+      "from": "fenric-system",
+      "to": "varanidia-system",
+      "distance_ly": 4.472,
+      "days": {
+        "1.5": 422.799,
+        "2": 162.059,
+        "3": 41.947,
+        "5": 7.642,
+        "9": 1.077
+      }
+    },
+    {
+      "from": "gj-1847-system",
+      "to": "isolationist-system",
+      "distance_ly": 6.403,
+      "days": {
+        "1.5": 605.357,
+        "2": 232.033,
+        "3": 60.059,
+        "5": 10.942,
+        "9": 1.542
+      }
+    },
+    {
+      "from": "gj-1847-system",
+      "to": "kelvar-system",
+      "distance_ly": 7.616,
+      "days": {
+        "1.5": 720.001,
+        "2": 275.976,
+        "3": 71.433,
+        "5": 13.014,
+        "9": 1.834
+      }
+    },
+    {
+      "from": "gj-1847-system",
+      "to": "persephone-system",
+      "distance_ly": 8.062,
+      "days": {
+        "1.5": 762.212,
+        "2": 292.155,
+        "3": 75.621,
+        "5": 13.777,
+        "9": 1.942
+      }
+    },
+    {
+      "from": "gj-1847-system",
+      "to": "salend-system",
+      "distance_ly": 5.0,
+      "days": {
+        "1.5": 472.704,
+        "2": 181.187,
+        "3": 46.898,
+        "5": 8.544,
+        "9": 1.204
+      }
+    },
+    {
+      "from": "gj-1847-system",
+      "to": "varanidia-system",
+      "distance_ly": 10.296,
+      "days": {
+        "1.5": 973.357,
+        "2": 373.087,
+        "3": 96.569,
+        "5": 17.593,
+        "9": 2.48
+      }
+    },
+    {
+      "from": "isolationist-system",
+      "to": "kelvar-system",
+      "distance_ly": 2.236,
+      "days": {
+        "1.5": 211.4,
+        "2": 81.029,
+        "3": 20.974,
+        "5": 3.821,
+        "9": 0.539
+      }
+    },
+    {
+      "from": "isolationist-system",
+      "to": "persephone-system",
+      "distance_ly": 5.657,
+      "days": {
+        "1.5": 534.804,
+        "2": 204.99,
+        "3": 53.059,
+        "5": 9.666,
+        "9": 1.363
+      }
+    },
+    {
+      "from": "isolationist-system",
+      "to": "salend-system",
+      "distance_ly": 1.414,
+      "days": {
+        "1.5": 133.701,
+        "2": 51.247,
+        "3": 13.265,
+        "5": 2.417,
+        "9": 0.341
+      }
+    },
+    {
+      "from": "isolationist-system",
+      "to": "varanidia-system",
+      "distance_ly": 5.0,
+      "days": {
+        "1.5": 472.704,
+        "2": 181.187,
+        "3": 46.898,
+        "5": 8.544,
+        "9": 1.204
+      }
+    },
+    {
+      "from": "kelvar-system",
+      "to": "persephone-system",
+      "distance_ly": 7.81,
+      "days": {
+        "1.5": 738.387,
+        "2": 283.023,
+        "3": 73.257,
+        "5": 13.346,
+        "9": 1.881
+      }
+    },
+    {
+      "from": "kelvar-system",
+      "to": "salend-system",
+      "distance_ly": 3.0,
+      "days": {
+        "1.5": 283.622,
+        "2": 108.712,
+        "3": 28.139,
+        "5": 5.126,
+        "9": 0.723
+      }
+    },
+    {
+      "from": "kelvar-system",
+      "to": "varanidia-system",
+      "distance_ly": 6.325,
+      "days": {
+        "1.5": 597.929,
+        "2": 229.185,
+        "3": 59.322,
+        "5": 10.807,
+        "9": 1.523
+      }
+    },
+    {
+      "from": "persephone-system",
+      "to": "salend-system",
+      "distance_ly": 5.831,
+      "days": {
+        "1.5": 551.263,
+        "2": 211.298,
+        "3": 54.692,
+        "5": 9.964,
+        "9": 1.404
+      }
+    },
+    {
+      "from": "persephone-system",
+      "to": "varanidia-system",
+      "distance_ly": 4.123,
+      "days": {
+        "1.5": 389.802,
+        "2": 149.411,
+        "3": 38.673,
+        "5": 7.046,
+        "9": 0.993
+      }
+    },
+    {
+      "from": "salend-system",
+      "to": "varanidia-system",
+      "distance_ly": 6.083,
+      "days": {
+        "1.5": 575.069,
+        "2": 220.423,
+        "3": 57.054,
+        "5": 10.394,
+        "9": 1.465
+      }
+    }
+  ],
+  "corridors": [
+    {
+      "id": "kc-fs",
+      "capital": "gj-1847-system",
+      "hub": "fenric-system",
+      "approach_ly": 0.11,
+      "entry_point": [
+        8.0943,
+        15.9434
+      ],
+      "polyline": [
+        [
+          8.0,
+          16.0
+        ],
+        [
+          8.0943,
+          15.9434
+        ],
+        [
+          13.0,
+          13.0
+        ]
+      ]
+    },
+    {
+      "id": "fs-va",
+      "capital": "varanidia-system",
+      "hub": "fenric-system",
+      "approach_ly": 0.22,
+      "entry_point": [
+        16.8032,
+        11.0984
+      ],
+      "polyline": [
+        [
+          17.0,
+          11.0
+        ],
+        [
+          16.8032,
+          11.0984
+        ],
+        [
+          13.0,
+          13.0
+        ]
+      ]
+    }
+  ],
+  "corridor_note": "Kheth Confederacy to Varanid Authority by corridor: a little over a week apart.",
+  "offsector": [
+    {
+      "name": "Starbase 23",
+      "bearing_deg": -77.2,
+      "distance": "50 ly · 12.2 wk",
+      "distance_ly": 50,
+      "position": [
+        27.11,
+        -33.75
+      ]
+    },
+    {
+      "name": "Tholian Assembly",
+      "bearing_deg": 172.3,
+      "distance": "believed adjacent",
+      "position": null
+    },
+    {
+      "name": "Earth",
+      "bearing_deg": 59.1,
+      "distance": "~126 ly · 7.1 mo",
+      "distance_ly": 126.1,
+      "position": null
+    },
+    {
+      "name": "Cardassian space",
+      "bearing_deg": 81.8,
+      "distance": "300–450 ly · 1.4–2.1 yr",
+      "distance_ly": [
+        300,
+        450
+      ],
+      "position": null
+    },
+    {
+      "name": "Romulan border",
+      "bearing_deg": 57.8,
+      "distance": "400–600 ly · 1.9–2.8 yr",
+      "distance_ly": [
+        400,
+        600
+      ],
+      "position": null
+    }
+  ],
+  "border": {
+    "name": "Federation border",
+    "curve": [
+      [
+        13.2,
+        21.0
+      ],
+      [
+        13.2078,
+        20.9531
+      ],
+      [
+        13.2234,
+        20.8594
+      ],
+      [
+        13.2469,
+        20.7188
+      ],
+      [
+        13.2781,
+        20.5312
+      ],
+      [
+        13.3172,
+        20.2969
+      ],
+      [
+        13.3641,
+        20.0156
+      ],
+      [
+        13.4187,
+        19.6875
+      ],
+      [
+        13.4812,
+        19.3125
+      ],
+      [
+        13.5422,
+        18.9516
+      ],
+      [
+        13.6016,
+        18.6047
+      ],
+      [
+        13.6594,
+        18.2719
+      ],
+      [
+        13.7156,
+        17.9531
+      ],
+      [
+        13.7703,
+        17.6484
+      ],
+      [
+        13.8234,
+        17.3578
+      ],
+      [
+        13.875,
+        17.0813
+      ],
+      [
+        13.925,
+        16.8188
+      ],
+      [
+        13.9828,
+        16.5578
+      ],
+      [
+        14.0484,
+        16.2984
+      ],
+      [
+        14.1219,
+        16.0406
+      ],
+      [
+        14.2031,
+        15.7844
+      ],
+      [
+        14.2922,
+        15.5297
+      ],
+      [
+        14.3891,
+        15.2766
+      ],
+      [
+        14.4937,
+        15.025
+      ],
+      [
+        14.6063,
+        14.775
+      ],
+      [
+        14.7359,
+        14.5539
+      ],
+      [
+        14.8828,
+        14.3617
+      ],
+      [
+        15.0469,
+        14.1984
+      ],
+      [
+        15.2281,
+        14.0641
+      ],
+      [
+        15.4266,
+        13.9586
+      ],
+      [
+        15.6422,
+        13.882
+      ],
+      [
+        15.875,
+        13.8344
+      ],
+      [
+        16.125,
+        13.8156
+      ],
+      [
+        16.3766,
+        13.7937
+      ],
+      [
+        16.6297,
+        13.7687
+      ],
+      [
+        16.8844,
+        13.7406
+      ],
+      [
+        17.1406,
+        13.7094
+      ],
+      [
+        17.3984,
+        13.675
+      ],
+      [
+        17.6578,
+        13.6375
+      ],
+      [
+        17.9188,
+        13.5969
+      ],
+      [
+        18.1812,
+        13.5531
+      ],
+      [
+        18.4266,
+        13.4898
+      ],
+      [
+        18.6547,
+        13.407
+      ],
+      [
+        18.8656,
+        13.3047
+      ],
+      [
+        19.0594,
+        13.1828
+      ],
+      [
+        19.2359,
+        13.0414
+      ],
+      [
+        19.3953,
+        12.8805
+      ],
+      [
+        19.5375,
+        12.7
+      ],
+      [
+        19.6625,
+        12.5
+      ],
+      [
+        19.775,
+        12.2812
+      ],
+      [
+        19.875,
+        12.0438
+      ],
+      [
+        19.9625,
+        11.7875
+      ],
+      [
+        20.0375,
+        11.5125
+      ],
+      [
+        20.1,
+        11.2188
+      ],
+      [
+        20.15,
+        10.9062
+      ],
+      [
+        20.1875,
+        10.575
+      ],
+      [
+        20.2125,
+        10.225
+      ],
+      [
+        20.2391,
+        9.8641
+      ],
+      [
+        20.2672,
+        9.4922
+      ],
+      [
+        20.2969,
+        9.1094
+      ],
+      [
+        20.3281,
+        8.7156
+      ],
+      [
+        20.3609,
+        8.3109
+      ],
+      [
+        20.3953,
+        7.8953
+      ],
+      [
+        20.4313,
+        7.4688
+      ],
+      [
+        20.4688,
+        7.0312
+      ],
+      [
+        20.5016,
+        6.6484
+      ],
+      [
+        20.5297,
+        6.3203
+      ],
+      [
+        20.5531,
+        6.0469
+      ],
+      [
+        20.5719,
+        5.8281
+      ],
+      [
+        20.5859,
+        5.6641
+      ],
+      [
+        20.5953,
+        5.5547
+      ],
+      [
+        20.6,
+        5.5
+      ]
+    ]
+  },
+  "influence": [
+    {
+      "system": "gj-1847-system",
+      "center": [
+        8.0,
+        16.0
+      ],
+      "radius_ly": 2.5,
+      "color": "#d0505a",
+      "label": "Kheth Confederacy"
+    },
+    {
+      "system": "varanidia-system",
+      "center": [
+        17.0,
+        11.0
+      ],
+      "radius_ly": 2.5,
+      "color": "#e0b04a",
+      "label": "Varanid Authority"
+    },
+    {
+      "system": "isolationist-system",
+      "center": [
+        12.0,
+        11.0
+      ],
+      "radius_ly": 0.75,
+      "color": "#a78be0",
+      "label": "Illari Sphere"
+    },
+    {
+      "system": "kelvar-system",
+      "center": [
+        11.0,
+        9.0
+      ],
+      "radius_ly": 0.9,
+      "color": "#5fc27a",
+      "label": "Kelvari Reflection"
+    },
+    {
+      "system": "salend-system",
+      "center": [
+        11.0,
+        12.0
+      ],
+      "radius_ly": 0.75,
+      "color": "#c8ccd6",
+      "label": "Salendi"
+    },
+    {
+      "system": "fenric-system",
+      "center": [
+        13.0,
+        13.0
+      ],
+      "radius_ly": 0.75,
+      "color": "#e08a4a",
+      "label": "Fenric Identity · contested"
+    }
+  ],
+  "art": {
+    "frame_ly": [
+      -3.0,
+      -2.0,
+      23.0,
+      22.0
+    ],
+    "starfield": "persephone-sector-starfield.webp",
+    "geometry": "persephone-sector-geometry.webp",
+    "chart": "persephone-sector-chart.webp"
+  }
+}
