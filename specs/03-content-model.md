@@ -170,11 +170,11 @@ Not a content collection. A map is a JSON file at `images/maps/<id>.map.json` in
 | Field                | Shape                                                                                         |
 |----------------------|-----------------------------------------------------------------------------------------------|
 | `id`, `title`        | strings; `id` must equal the file's basename                                                  |
-| `sector`             | `{ size_ly: [w, h], anchor: systemId, anchor_label? }`                                        |
+| `sector`             | `{ size_ly: [w, h], anchor: systemId, anchor_label? }`; `anchor_label` is the anchor's navigation name (e.g. a station at the star) |
 | `systems[]`          | `{ slug, name, abbrev?, faction?, summary?, coords: [x, y], stars: [{ spectral, color }] }`; `slug` is the location entry id |
 | `spokes[]`, `pairs[]`| `{ from, to, distance_ly, days: { "<warp>": number } }` (direct, open-space)                  |
-| `corridors[]`        | `{ id, capital, hub, approach_ly, entry_point: [x, y], polyline: [[x, y], ...] }`             |
-| `corridor_note`      | optional string (qualitative corridor travel)                                                 |
+| `corridors[]`        | `{ id, capital, hub, approach_ly?, entry_point: [x, y], polyline: [[x, y], ...], length_ly?, speed_factor? }`; `length_ly` is the run from entry point to hub (else measured on the polyline); `speed_factor` > 1 makes routes use the corridor (R-F-65) |
+| `corridor_note`      | optional string (qualitative corridor travel); not displayed                                  |
 | `border`             | optional `{ name, curve: [[x, y], ...] }`                                                     |
 | `influence[]`        | `{ system, center: [x, y], radius_ly, color, label }`                                         |
 | `offsector[]`        | `{ name, bearing_deg, distance, distance_ly?, position?: [x, y] }`; `distance` is display text, used when `distance_ly` (number or `[lo, hi]`) is absent |

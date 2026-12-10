@@ -217,6 +217,7 @@ Split into a pre-launch minimum and a post-launch full version.
 - `/encyclopedia/maps/` index and `/encyclopedia/maps/[id]/` page (R-F-61, R-F-62), with a server-rendered SVG map.
 - `src/scripts/sector-map.ts`: the JS enhancement (R-F-63).
 - Location pages link to the map (R-F-64); the Encyclopedia landing gets a Maps tile.
+- `src/lib/routes.ts`: corridor-aware fastest paths; multi-stop routes in the side panel (R-F-65).
 - A fixture map in `fixtures/natg-vault/images/maps/` (placeholder content, per ADR-0005).
 - `--map-*` tokens in `theme.css`.
 

@@ -3,7 +3,7 @@
   "title": "Persephone Sector",
   "meta": {
     "audience": "player",
-    "generated": "2026-12-09",
+    "generated": "2026-12-10",
     "units": "light-years; days at warp factor (v = w^(10/3) c)",
     "warps": [
       1.5,
@@ -525,7 +525,9 @@
           13.0,
           13.0
         ]
-      ]
+      ],
+      "length_ly": 5.7,
+      "speed_factor": 3.0
     },
     {
       "id": "fs-va",
@@ -549,10 +551,11 @@
           13.0,
           13.0
         ]
-      ]
+      ],
+      "length_ly": 4.25,
+      "speed_factor": 3.0
     }
   ],
-  "corridor_note": "Kheth Confederacy to Varanid Authority by corridor: a little over a week apart.",
   "offsector": [
     {
       "name": "Starbase 23",

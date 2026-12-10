@@ -3,8 +3,8 @@
  * the client enhancement, so it must stay free of Node imports.
  *
  * Warp: v = w^(10/3) c (the setting's formula). Impulse: 0.25 c (general
- * Star Trek convention, not a sourcebook figure). Open space only; corridor
- * transit is never computed here.
+ * Star Trek convention, not a sourcebook figure). Open space; corridors are
+ * folded in by routes.ts as an open-space-equivalent distance.
  */
 
 export const DAYS_PER_YEAR = 365.25;

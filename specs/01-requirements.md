@@ -58,10 +58,15 @@ Requirement IDs are stable. Other specs cite them (e.g. "satisfies R-F-12"). App
   - pan and zoom by pointer, wheel, on-screen buttons and keyboard;
   - selecting a system, which shows its summary and its travel time to every other system;
   - a speed selector (impulse at 0.25 c, then warp 1 to 9 using v = w^(10/3) c), which updates every displayed time;
-  - a two-system route readout.
+  - a multi-stop route (R-F-65).
 
   All controls are keyboard-operable. Animated decoration stops under `prefers-reduced-motion`.
-- **R-F-64** A location page whose entry id is a system on a map links to that map, with the system preselected (`/encyclopedia/maps/[id]/?system=<system-id>`; a query, not a fragment, so the page doesn't jump to the marker). `?speed=<impulse|w1..w9>` preselects a speed and `?from=<id>&to=<id>` a route.
+- **R-F-64** A location page whose entry id is a system on a map links to that map, with the system preselected (`/encyclopedia/maps/[id]/?system=<system-id>`; a query, not a fragment, so the page doesn't jump to the marker). `?speed=<impulse|w1..w9>` preselects a speed, `?route=<id>,<id>,...` a route (`?from=<id>&to=<id>` is accepted as a two-stop route), and `?corridors=0` turns corridors off.
+- **R-F-65** Routes and corridor travel. Every time the map gives between two systems is for the fastest path. A path may enter a Geometry corridor at its entry point or at its hub; inside, distance counts divided by the corridor's `speed_factor`. Each corridor with a `speed_factor` shows the time for its run on the map. With JavaScript:
+  - Click selects a system. Shift-click, or "Add to route" in the system panel, appends it as a route stop; starting a route from a selected system makes that system the first stop.
+  - The side panel lists the stops (each removable), every leg with its distance, time and any corridors used, and the total. The route is drawn on the map, corridor runs distinguished.
+  - A "Use Geometry corridors" toggle switches every time to open space.
+  - The anchor is named by `sector.anchor_label` wherever a navigation name is shown (labels, lists, routes); the system name appears beside it.
 
 ### Build & deploy
 

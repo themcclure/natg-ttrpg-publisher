@@ -1,9 +1,14 @@
 /**
- * Sector map enhancement (R-F-63, ADR-0006). The page is complete without
- * this; it adds speed selection, system selection, a route readout, and
- * pan/zoom on the server-rendered SVG.
+ * Sector map enhancement (R-F-63, R-F-65, ADR-0006). The page is complete
+ * without this; it adds speed selection, system selection, multi-stop routes
+ * (corridor-aware), and pan/zoom on the server-rendered SVG.
+ *
+ * Click selects a system. Shift-click (or "Add to route") appends a stop.
  */
-import { DEFAULT_SPEED, speedById, travelDays, formatDays, formatLong, distance, type Speed } from '../lib/travel.ts';
+import { DEFAULT_SPEED, speedById, travelDays, formatDays, formatLong, type Speed } from '../lib/travel.ts';
+import { bestLeg, type Leg, type RouteCorridor } from '../lib/routes.ts';
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
 
 interface Sys {
   slug: string;
@@ -40,6 +45,17 @@ export function enhance(root: HTMLElement): void {
 
   let speed: Speed = speedById(DEFAULT_SPEED);
   let selected: string | null = null;
+  let stops: string[] = [];
+
+  const corridors: RouteCorridor[] = JSON.parse(root.getAttribute('data-corridors') ?? '[]');
+  const corridorNames: Record<string, string> = JSON.parse(root.getAttribute('data-corridor-names') ?? '{}');
+  const points = new Map([...systems.values()].map((s) => [s.slug, s.xy]));
+  const useCorridorsBox = root.querySelector<HTMLInputElement>('[data-use-corridors]');
+  const leg = (a: string, b: string): Leg => bestLeg(points, corridors, a, b, useCorridorsBox?.checked ?? true);
+  const via = (l: Leg) => {
+    const n = l.corridors.map((id) => corridorNames[id] ?? id);
+    return n.length ? `via ${n.join(' and ')} ${n.length > 1 ? 'corridors' : 'corridor'}` : '';
+  };
 
   // ---------------------------------------------------------------- speed
   const speedSel = root.querySelector<HTMLSelectElement>('[data-speed]');
@@ -54,6 +70,7 @@ export function enhance(root: HTMLElement): void {
   };
   speedSel?.addEventListener('change', () => {
     speed = speedById(speedSel.value);
+    syncUrl();
     retime();
   });
 
@@ -78,85 +95,169 @@ export function enhance(root: HTMLElement): void {
     if (s.href) link.href = s.href;
     const rows = [...systems.values()]
       .filter((o) => o.slug !== s.slug)
-      .map((o) => ({ o, ly: distance(s.xy, o.xy) }))
-      .sort((a, b) => a.ly - b.ly);
+      .map((o) => ({ o, l: leg(s.slug, o.slug) }))
+      .sort((a, b) => a.l.eq - b.l.eq);
     const tbody = q<HTMLElement>('[data-detail-times]')!;
-    tbody.replaceChildren(...rows.map(({ o, ly }) => {
-      const tr = page.createElement('tr');
-      const th = page.createElement('th');
-      th.scope = 'row';
-      th.textContent = o.name;
-      const d = page.createElement('td');
-      d.textContent = `${ly.toFixed(2)} ly`;
-      const t = page.createElement('td');
-      t.textContent = formatDays(travelDays(ly, speed));
-      tr.append(th, d, t);
-      return tr;
-    }));
+    tbody.replaceChildren(...rows.map(({ o, l }) => legRow(o.name, l)));
+    const add = q<HTMLButtonElement>('[data-route-add]');
+    if (add) add.textContent = stops.length ? 'Add to route' : 'Start route here';
+  }
+
+  /** name | ly | time (+ "via … corridor") */
+  function legRow(label: string, l: Leg): HTMLTableRowElement {
+    const tr = page.createElement('tr');
+    const th = page.createElement('th');
+    th.scope = 'row';
+    th.textContent = label;
+    const d = page.createElement('td');
+    d.textContent = `${l.ly.toFixed(2)} ly`;
+    const t = page.createElement('td');
+    t.textContent = formatDays(travelDays(l.eq, speed));
+    if (l.corridors.length) {
+      const v = page.createElement('span');
+      v.className = 'via';
+      v.textContent = via(l);
+      t.append(v);
+    }
+    tr.append(th, d, t);
+    return tr;
+  }
+
+  function syncUrl(): void {
+    const params = new URLSearchParams(location.search);
+    if (selected) params.set('system', selected); else params.delete('system');
+    if (stops.length) params.set('route', stops.join(',')); else params.delete('route');
+    params.delete('from'); params.delete('to');
+    if (useCorridorsBox && !useCorridorsBox.checked) params.set('corridors', '0'); else params.delete('corridors');
+    if (speed.id !== DEFAULT_SPEED) params.set('speed', speed.id); else params.delete('speed');
+    history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}`);
   }
 
   function select(slug: string | null): void {
     selected = slug && systems.has(slug) ? slug : null;
-    const params = new URLSearchParams(location.search);
-    if (selected) params.set('system', selected); else params.delete('system');
-    history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}`);
+    syncUrl();
     renderDetail();
+  }
+
+  /** Append a stop. Starting a route from nothing uses the selected system as the origin. */
+  function addStop(slug: string): void {
+    if (!stops.length && selected && selected !== slug) stops.push(selected);
+    if (stops[stops.length - 1] !== slug) stops.push(slug);
+    selected = slug;
+    syncUrl();
+    renderDetail();
+    renderRoute();
   }
 
   for (const s of systems.values()) {
     s.el.addEventListener('click', (ev) => {
-      if (moved) { ev.preventDefault(); return; }
       ev.preventDefault();               // with JS, a click selects; the panel links to the entry
-      select(s.slug === selected ? null : s.slug);
+      if (moved) return;
+      if ((ev as MouseEvent).shiftKey) addStop(s.slug);
+      else select(s.slug === selected ? null : s.slug);
     });
+    // Systems without an entry are <g tabindex=0>: give them Enter / Shift+Enter like links.
+    if (s.el.tagName.toLowerCase() === 'g') {
+      s.el.addEventListener('keydown', (ev) => {
+        const k = ev as KeyboardEvent;
+        if (k.key !== 'Enter' && k.key !== ' ') return;
+        k.preventDefault();
+        if (k.shiftKey) addStop(s.slug); else select(s.slug === selected ? null : s.slug);
+      });
+    }
   }
   root.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape') select(null);
   });
+  q<HTMLButtonElement>('[data-route-add]')?.addEventListener('click', () => { if (selected) addStop(selected); });
 
   // ---------------------------------------------------------------- route
-  const from = q<HTMLSelectElement>('[data-route-from]');
-  const to = q<HTMLSelectElement>('[data-route-to]');
-  const out = q<HTMLOutputElement>('[data-route-out]');
-  const line = q<SVGLineElement>('[data-route-line]');
-  const P = (xy: [number, number]): [number, number] => {
-    const el = systems.get(anchorSlug)!.el.querySelector('circle.hit')!;
-    const ax = Number(el.getAttribute('cx')), ay = Number(el.getAttribute('cy'));
-    const [x0, y0] = systems.get(anchorSlug)!.xy;
-    return [ax + (xy[0] - x0) * unitsPerLy, ay - (xy[1] - y0) * unitsPerLy];
-  };
+  const panel = q<HTMLElement>('[data-route-panel]');
+  const stopList = q<HTMLOListElement>('[data-route-stops]');
+  const legBody = q<HTMLElement>('[data-route-legs]');
+  const totalLy = q<HTMLElement>('[data-route-total-ly]');
+  const total = q<HTMLElement>('[data-route-total]');
+  const layer = q<SVGGElement>('[data-route-layer]');
   const anchorSlug = root.getAttribute('data-anchor') ?? [...systems.keys()][0]!;
+  // SVG position of a point in light-years, from the anchor's drawn position and the fixed scale.
   const unitsPerLy = (() => {
-    // Derive the SVG scale from any two systems (layout uses a fixed px/ly).
-    const [a, b] = [...systems.values()];
-    if (!a || !b) return 40;
-    const ca = a.el.querySelector('circle.hit')!, cb = b.el.querySelector('circle.hit')!;
-    const dx = Number(cb.getAttribute('cx')) - Number(ca.getAttribute('cx'));
-    return Math.abs(dx / ((b.xy[0] - a.xy[0]) || 1)) || 40;
+    const all = [...systems.values()];
+    for (let i = 1; i < all.length; i++) {
+      const a = all[0]!, b = all[i]!;
+      if (Math.abs(b.xy[0] - a.xy[0]) < 1e-6) continue;
+      const ca = a.el.querySelector('circle.hit')!, cb = b.el.querySelector('circle.hit')!;
+      return Math.abs((Number(cb.getAttribute('cx')) - Number(ca.getAttribute('cx'))) / (b.xy[0] - a.xy[0]));
+    }
+    return 40;
   })();
+  const P = (xy: readonly number[]): [number, number] => {
+    const a = systems.get(anchorSlug)!;
+    const hit = a.el.querySelector('circle.hit')!;
+    return [Number(hit.getAttribute('cx')) + ((xy[0] ?? 0) - a.xy[0]) * unitsPerLy, Number(hit.getAttribute('cy')) - ((xy[1] ?? 0) - a.xy[1]) * unitsPerLy];
+  };
+  const svgEl = (tag: string, attrs: Record<string, string | number>) => {
+    const el = page.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    return el;
+  };
 
   function renderRoute(): void {
-    const a = systems.get(from?.value ?? ''), b = systems.get(to?.value ?? '');
-    if (!out || !line) return;
-    if (!a || !b || a === b) {
-      out.textContent = '';
-      line.classList.add('off');
-      return;
+    if (!panel || !stopList || !legBody || !layer) return;
+    panel.hidden = stops.length === 0;
+    root.classList.toggle('has-route', stops.length > 1);
+    layer.replaceChildren();
+    stopList.replaceChildren(...stops.map((slug, i) => {
+      const li = page.createElement('li');
+      li.append(systems.get(slug)?.name ?? slug);
+      const rm = page.createElement('button');
+      rm.type = 'button';
+      rm.textContent = '×';
+      rm.setAttribute('aria-label', `Remove stop ${i + 1}, ${systems.get(slug)?.name ?? slug}`);
+      rm.addEventListener('click', () => {
+        stops.splice(i, 1);
+        stops = stops.filter((v, j) => j === 0 || v !== stops[j - 1]);   // no back-to-back duplicates
+        syncUrl(); renderDetail(); renderRoute();
+      });
+      li.append(rm);
+      return li;
+    }));
+    if (stops.length === 1) {
+      const li = page.createElement('li');
+      li.className = 'muted';
+      li.textContent = 'Shift-click the next stop.';
+      stopList.append(li);
     }
-    const ly = distance(a.xy, b.xy);
-    out.textContent = `${a.name} to ${b.name}: ${ly.toFixed(2)} ly, ${formatDays(travelDays(ly, speed))} at ${speed.label.toLowerCase()}, open space`;
-    const [x1, y1] = P(a.xy), [x2, y2] = P(b.xy);
-    line.setAttribute('x1', String(x1)); line.setAttribute('y1', String(y1));
-    line.setAttribute('x2', String(x2)); line.setAttribute('y2', String(y2));
-    line.classList.remove('off');
+    const legs = stops.slice(1).map((to, i) => leg(stops[i]!, to));
+    legBody.replaceChildren(...legs.map((l) => legRow(`${systems.get(l.from)?.name} → ${systems.get(l.to)?.name}`, l)));
+    const ly = legs.reduce((t, l) => t + l.ly, 0), eq = legs.reduce((t, l) => t + l.eq, 0);
+    if (totalLy) totalLy.textContent = legs.length ? `${ly.toFixed(2)} ly` : '';
+    if (total) total.textContent = legs.length ? formatDays(travelDays(eq, speed)) : '';
+
+    // Draw: a halo then the line, per step (corridor steps dashed), then numbered stops.
+    for (const l of legs) for (const st of l.steps) {
+      const pts = st.path.map((p) => P(p).map((v) => v.toFixed(1)).join(',')).join(' ');
+      layer.append(svgEl('polyline', { points: pts }));
+      layer.append(svgEl('polyline', { points: pts, class: st.kind === 'corridor' ? 'leg in-corridor' : 'leg' }));
+    }
+    stops.forEach((slug, i) => {
+      const s = systems.get(slug);
+      if (!s) return;
+      const [x, y] = P(s.xy);
+      const dy = -22 - 18 * stops.slice(0, i).filter((v) => v === slug).length;   // stack badges on a revisited stop
+      layer.append(svgEl('circle', { cx: x + 18, cy: y + dy, r: 8 }));
+      const t = svgEl('text', { x: x + 18, y: y + dy + 4 });
+      t.textContent = String(i + 1);
+      layer.append(t);
+    });
   }
+
+  q<HTMLButtonElement>('[data-route-clear]')?.addEventListener('click', () => { stops = []; syncUrl(); renderDetail(); renderRoute(); });
+  useCorridorsBox?.addEventListener('change', () => { syncUrl(); renderDetail(); renderRoute(); });
+
   const params0 = new URLSearchParams(location.search);
-  if (from && to && systems.has(params0.get('from') ?? '') && systems.has(params0.get('to') ?? '')) {
-    from.value = params0.get('from')!;
-    to.value = params0.get('to')!;
-  }
-  from?.addEventListener('change', renderRoute);
-  to?.addEventListener('change', renderRoute);
+  const wantRoute = params0.get('route')?.split(',') ?? [params0.get('from'), params0.get('to')].filter((v): v is string => !!v);
+  stops = wantRoute.filter((v) => systems.has(v)).filter((v, j, a) => j === 0 || v !== a[j - 1]);
+  if (useCorridorsBox && params0.get('corridors') === '0') useCorridorsBox.checked = false;
 
   // ---------------------------------------------------------------- pan & zoom
   const base = svg.viewBox.baseVal;

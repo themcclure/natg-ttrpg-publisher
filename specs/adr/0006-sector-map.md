@@ -39,10 +39,10 @@ The constraints already in place:
    - pan and zoom (drag, wheel, buttons, keyboard);
    - selecting a system, which shows its summary and the time to every other system;
    - a speed selector covering impulse and warp 1 to 9, which updates every time on the map and in the tables;
-   - a two-point route tool.
+   - a multi-stop route tool (shift-click to add stops), corridor-aware (R-F-65).
 
    Corridor pulses are a CSS animation, and they stop under `prefers-reduced-motion`.
-5. **Travel maths.** Times use the setting's formula, v = w^(10/3) c, over open space. Impulse is 0.25 c, which is general Star Trek knowledge, not a sourcebook figure. Corridor transit times are never computed or shown: the model doesn't contain them, and the page states corridor travel qualitatively.
+5. **Travel maths.** Times use the setting's formula, v = w^(10/3) c, over open space. Impulse is 0.25 c, which is general Star Trek knowledge, not a sourcebook figure. Corridors: amended 2026-12-10 (GM decision: the model is the canonical basis for travel times, corridors included). When a corridor carries `speed_factor`, routing (`src/lib/routes.ts`, shared by build and client) scores paths in open-space-equivalent light-years: corridor runs count length / factor. The fastest path is then the same at every speed, and an equivalent distance retimes like a plain one.
 6. **Location pages** whose entry appears on a map get a "View on the sector map" link (R-F-64).
 
 The vault decides what players see; the upstream-sanitization boundary in `00-overview.md` holds. The publisher renders whatever the JSON contains and makes no reveal decisions.

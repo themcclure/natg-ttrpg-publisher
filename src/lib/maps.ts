@@ -11,6 +11,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { z } from 'zod';
 import { distance, formatDays, formatLong, speedById, travelDays, DEFAULT_SPEED } from './travel.ts';
+import { bestLeg, corridorRun, type RouteCorridor } from './routes.ts';
 
 const assetsRoot = resolve(process.cwd(), 'public/_assets');
 const SUFFIX = '.map.json';
@@ -35,6 +36,9 @@ export const mapSchema = z.object({
   corridors: z.array(z.object({
     id: z.string(), capital: z.string(), hub: z.string(),
     entry_point: xy, polyline: z.array(xy).min(2),
+    approach_ly: z.number().nonnegative().optional(),
+    length_ly: z.number().positive().optional(),
+    speed_factor: z.number().min(1).optional(),
   })).default([]),
   corridor_note: z.string().optional(),
   border: z.object({ name: z.string(), curve: z.array(xy).min(2) }).optional(),
@@ -73,6 +77,19 @@ export async function loadMaps(): Promise<SectorMap[]> {
     maps.push(parsed.data);
   }
   return maps;
+}
+
+type Sys = SectorMap['systems'][number];
+
+/** The name a system is navigated by: the anchor's label (Outpost 428) at the anchor, else the system name. */
+export function navName(m: SectorMap, s: Sys): string {
+  return s.slug === m.sector.anchor && m.sector.anchor_label ? m.sector.anchor_label : s.name;
+}
+
+/** The fastest leg between two systems on this map (R-F-65). */
+export function mapLeg(m: SectorMap, from: string, to: string, useCorridors = true) {
+  const pts = new Map(m.systems.map((s) => [s.slug, s.coords as [number, number]]));
+  return bestLeg(pts, m.corridors as RouteCorridor[], from, to, useCorridors);
 }
 
 /** location id -> map id, for "View on the sector map" links (R-F-64). */
@@ -188,6 +205,13 @@ export function layoutMap(m: SectorMap): Layout {
     texts.push({ x: mx, y: my, text, cls: 'lbl-corridor', anchor: 'middle', rotate: ang });
     const half = (text.length * 10 * 0.6) / 2;
     for (let k = -6; k <= 6; k++) { const px = mx + (tx * half * k) / 6, py = my + (ty * half * k) / 6; lab.block([px - 7, py - 7, px + 7, py + 7]); }
+    // Time for the corridor run itself, on the other side, toward the entry.
+    if ((c.speed_factor ?? 1) > 1) {
+      const run = corridorRun(c as RouteCorridor);
+      const tmx = a[0] + (b[0] - a[0]) * 0.3 - nx * 15, tmy = a[1] + (b[1] - a[1]) * 0.3 - ny * 15;
+      texts.push({ x: tmx, y: tmy + 4.5, text: formatDays(travelDays(run.eq, speed)), cls: 'lbl-time lbl-corridor-time', anchor: 'middle', rotate: ang, ly: run.eq });
+      for (let k = -3; k <= 3; k++) { const px = tmx + tx * 7 * k, py = tmy + ty * 7 * k; lab.block([px - 7, py - 7, px + 7, py + 7]); }
+    }
   });
 
   const spokes = m.spokes
@@ -205,8 +229,10 @@ export function layoutMap(m: SectorMap): Layout {
   const sorted = [...m.systems].sort((s) => (s.slug === anchor.slug ? -1 : 1));
   for (const s of sorted) {
     const [cx, cy] = P(s.coords);
-    const head = s.abbrev ? `${s.name} (${s.abbrev})` : s.name;
-    const sub = s.slug === anchor.slug ? (m.sector.anchor_label ?? null) : null;
+    const star = s.abbrev ? `${s.name} (${s.abbrev})` : s.name;
+    const isNav = s.slug === anchor.slug && !!m.sector.anchor_label;
+    const head = isNav ? m.sector.anchor_label! : star;
+    const sub = isNav ? star : null;
     const place = (avoid: [Pt, Pt][]) => {
       for (const [dx, dy, an] of around) {
         const b = textBox(head, 17, cx + dx, cy + dy, an);
@@ -331,14 +357,19 @@ export function layoutMap(m: SectorMap): Layout {
   return { width, height, frame, P, texts, leaders, pointers };
 }
 
+/** From the anchor: straight-line distance, and the corridor route when it is faster. */
 export function anchorTable(m: SectorMap) {
   const by = new Map(m.systems.map((s) => [s.slug, s]));
+  const hubName = (id: string) => { const c = m.corridors.find((x) => x.id === id); const h = c && by.get(c.hub); return h ? (h.abbrev ?? h.name) : id; };
   return m.spokes
     .map((sp) => {
       const other = by.get(sp.from === m.sector.anchor ? sp.to : sp.from);
-      return other ? { system: other, ly: sp.distance_ly } : null;
+      if (!other) return null;
+      const leg = mapLeg(m, m.sector.anchor, other.slug);
+      const via = leg.corridors.length ? { eq: leg.eq, through: hubName(leg.corridors[0]!) } : null;
+      return { system: other, ly: sp.distance_ly, via };
     })
-    .filter((x): x is { system: SectorMap['systems'][number]; ly: number } => !!x)
+    .filter((x): x is { system: Sys; ly: number; via: { eq: number; through: string } | null } => !!x)
     .sort((a, b) => a.ly - b.ly);
 }
 

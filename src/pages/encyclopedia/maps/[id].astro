@@ -1,13 +1,14 @@
 ---
 /**
  * Sector map (R-F-61..63, ADR-0006). Fully rendered at build time as SVG;
- * src/scripts/sector-map.ts adds speed, selection, routes, pan and zoom.
+ * src/scripts/sector-map.ts adds speed, selection, multi-stop routes (R-F-65),
+ * pan and zoom.
  */
 import Layout from '../../../layouts/Layout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import { getCollection } from 'astro:content';
 import { entityUrl } from '../../../lib/urls.ts';
-import { loadMaps, layoutMap, anchorTable, offsectorParts, UNITS_PER_LY, type SectorMap } from '../../../lib/maps.ts';
+import { loadMaps, layoutMap, anchorTable, offsectorParts, navName, UNITS_PER_LY, type SectorMap } from '../../../lib/maps.ts';
 import { SPEEDS, DEFAULT_SPEED, speedById, travelDays, formatDays } from '../../../lib/travel.ts';
 
 export async function getStaticPaths() {
@@ -30,6 +31,15 @@ const anchor = by.get(map.sector.anchor) ?? map.systems[0]!;
 const w5 = speedById(DEFAULT_SPEED);
 const table = anchorTable(map);
 const asset = (f?: string) => (f ? `/_assets/${f}` : null);
+const anchorName = navName(map, anchor);
+const factor = Math.max(1, ...map.corridors.map((c) => c.speed_factor ?? 1));
+const factorWord = ({ 2: 'twice', 3: 'three times', 4: 'four times' } as Record<number, string>)[factor] ?? `${factor} times`;
+// Route data for the client (a data attribute: no inline script under the CSP).
+const routeData = JSON.stringify(map.corridors.map(({ id, hub, entry_point, polyline, length_ly, speed_factor }) => ({ id, hub, entry_point, polyline, length_ly, speed_factor })));
+const corridorName = Object.fromEntries(map.corridors.map((c) => {
+  const cap = by.get(c.capital), hub = by.get(c.hub);
+  return [c.id, `${cap?.abbrev ?? cap?.name ?? c.capital}–${hub?.abbrev ?? hub?.name ?? c.hub}`];
+}));
 
 // One radial gradient per star colour.
 const colors = [...new Set(map.systems.flatMap((s) => s.stars.map((st) => st.color.toLowerCase())))];
@@ -56,31 +66,20 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
   ]} />
   <h1>{map.title}</h1>
   <p class="lede">
-    Distances in light-years; one grid square is one light-year. Travel times are for open space at
+    Distances in light-years; one grid square is one light-year. Travel times are at
     <span data-speed-label>{w5.label.toLowerCase()}</span>.
-    {map.corridor_note && <> {map.corridor_note}</>}
+    {factor > 1 && <> Inside a Geometry corridor a ship travels {factorWord} as fast as in open space; the time on a corridor is for the corridor run alone.</>}
   </p>
 
-  <div class="sector-map" data-sector-map data-anchor={anchor.slug}>
+  <div class="sector-map" data-sector-map data-anchor={anchor.slug} data-corridors={routeData} data-corridor-names={JSON.stringify(corridorName)}>
     <div class="controls" data-controls hidden>
       <label>Speed
         <select data-speed>
           {SPEEDS.map((s) => <option value={s.id} selected={s.id === DEFAULT_SPEED}>{s.label}</option>)}
         </select>
       </label>
-      <label>From
-        <select data-route-from>
-          <option value="">—</option>
-          {map.systems.map((s) => <option value={s.slug}>{s.name}</option>)}
-        </select>
-      </label>
-      <label>To
-        <select data-route-to>
-          <option value="">—</option>
-          {map.systems.map((s) => <option value={s.slug}>{s.name}</option>)}
-        </select>
-      </label>
-      <output data-route-out aria-live="polite"></output>
+      {map.corridors.length > 0 && <label class="check"><input type="checkbox" data-use-corridors checked /> Use Geometry corridors</label>}
+      <p class="hint">Click a system for times from it. Shift-click systems to plot a route.</p>
       <span class="zoom">
         <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
         <button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button>
@@ -147,7 +146,7 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
             })}
           </g>
 
-          <line class="route off" data-route-line x1="0" y1="0" x2="0" y2="0" />
+          <g class="route" data-route-layer aria-hidden="true"></g>
 
           <g class="leaders" aria-hidden="true">
             {L.leaders.map((l) => <><line x1={l.a[0]} y1={l.a[1]} x2={l.b[0]} y2={l.b[1]} stroke={l.color} /><circle cx={l.a[0]} cy={l.a[1]} r="2.5" fill={l.color} /></>)}
@@ -165,9 +164,11 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
               const [cx, cy] = L.P(s.coords);
               const link = href(s.slug);
               const offs = starOffsets(s.stars.length);
-              const data = { 'data-sys': s.slug, 'data-x': s.coords[0], 'data-y': s.coords[1], 'data-name': s.name, 'data-faction': s.faction ?? '', 'data-summary': s.summary ?? '' };
+              const name = navName(map, s);
+              const faction = [name !== s.name ? s.name : null, s.faction].filter(Boolean).join(' · ');
+              const data = { 'data-sys': s.slug, 'data-x': s.coords[0], 'data-y': s.coords[1], 'data-name': name, 'data-faction': faction, 'data-summary': s.summary ?? '' };
               const body = <>
-                <title>{s.name}{s.faction ? ` (${s.faction})` : ''}</title>
+                <title>{name}{faction ? ` (${faction})` : ''}</title>
                 {s.stars.map((st, i) => <circle class="glow" cx={cx + offs[i]![0]} cy={cy + offs[i]![1]} r={(i ? 0.7 : 1) * 0.55 * S} fill={`url(#${gid(st.color.toLowerCase())})`} />)}
                 {s.stars.map((st, i) => <circle class="core" cx={cx + offs[i]![0]} cy={cy + offs[i]![1]} r={(i ? 0.7 : 1) * 0.11 * S} fill={st.color} />)}
                 <circle class="hit" cx={cx} cy={cy} r="16" />
@@ -189,15 +190,25 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
         </svg>
       </div>
 
-      <aside class="detail" data-detail aria-live="polite" hidden>
-        <p class="detail-empty" data-detail-empty>Select a system to see travel times from it.</p>
-        <div data-detail-body hidden>
+      <aside class="detail" data-detail hidden>
+        <section class="route-panel" data-route-panel aria-live="polite" hidden>
+          <h2>Route</h2>
+          <ol class="stops" data-route-stops></ol>
+          <table>
+            <caption>Legs at <span data-speed-label>{w5.label.toLowerCase()}</span></caption>
+            <tbody data-route-legs></tbody>
+            <tfoot><tr><th scope="row">Total</th><td data-route-total-ly></td><td data-route-total></td></tr></tfoot>
+          </table>
+          <p><button type="button" data-route-clear>Clear route</button></p>
+        </section>
+        <p class="detail-empty" data-detail-empty>Select a system to see travel times from it. Shift-click systems, or use Add to route, to plot a route through several stops.</p>
+        <div data-detail-body aria-live="polite" hidden>
           <h2 data-detail-name></h2>
           <p class="faction" data-detail-faction></p>
           <p data-detail-summary></p>
-          <p><a data-detail-link href="#">Read the entry</a></p>
+          <p class="actions"><a data-detail-link href="#">Read the entry</a> <button type="button" data-route-add>Add to route</button></p>
           <table>
-            <caption>From here at <span data-speed-label>{w5.label.toLowerCase()}</span></caption>
+            <caption>Fastest from here at <span data-speed-label>{w5.label.toLowerCase()}</span></caption>
             <tbody data-detail-times></tbody>
           </table>
         </div>
@@ -205,8 +216,8 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
     </div>
 
     <dl class="legend">
-      <div><dt><span class="key key-time">6.2 d</span></dt><dd>Travel time from {map.sector.anchor_label ?? anchor.name}, open space</dd></div>
-      {map.corridors.length > 0 && <div><dt><span class="key key-corridor"></span></dt><dd>Geometry corridor (faster than open space)</dd></div>}
+      <div><dt><span class="key key-time">6.2 d</span></dt><dd>Travel time from {anchorName}, open space</dd></div>
+      {map.corridors.length > 0 && <div><dt><span class="key key-corridor"></span></dt><dd>Geometry corridor, {factor > 1 ? `${factor}× speed; its time is for the run` : 'faster than open space'}</dd></div>}
       {map.border && <div><dt><span class="key key-border"></span></dt><dd>{map.border.name}</dd></div>}
       {map.influence.length > 0 && <div><dt><span class="key key-region"></span></dt><dd>Sphere of influence (estimated extent)</dd></div>}
     </dl>
@@ -219,20 +230,23 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
         {map.systems.map((s) => (
           <li data-sys-item={s.slug}>
             <span class="dot" style={`background:${s.stars[0]!.color}`}></span>
-            {href(s.slug) ? <a href={href(s.slug)!}>{s.name}</a> : s.name}
-            {s.abbrev && <span class="abbrev"> ({s.abbrev})</span>}
+            {href(s.slug) ? <a href={href(s.slug)!}>{navName(map, s)}</a> : navName(map, s)}
+            {navName(map, s) !== s.name
+              ? <span class="abbrev"> ({s.name}{s.abbrev ? `, ${s.abbrev}` : ''})</span>
+              : s.abbrev && <span class="abbrev"> ({s.abbrev})</span>}
             {s.faction && <span class="muted"> · {s.faction}</span>}
           </li>
         ))}
       </ul>
     </section>
     <section aria-labelledby="times-h">
-      <h2 id="times-h">From {map.sector.anchor_label ?? anchor.name}</h2>
+      <h2 id="times-h">From {anchorName}</h2>
       <table>
-        <thead><tr><th scope="col">System</th><th scope="col">Distance</th><th scope="col">Time at <span data-speed-label>{w5.label.toLowerCase()}</span></th></tr></thead>
+        <thead><tr><th scope="col">System</th><th scope="col">Distance</th><th scope="col">Open space at <span data-speed-label>{w5.label.toLowerCase()}</span></th>{map.corridors.length > 0 && <th scope="col">By corridor</th>}</tr></thead>
         <tbody>
-          {table.map(({ system, ly }) => (
-            <tr><th scope="row">{system.name}</th><td>{ly.toFixed(2)} ly</td><td data-ly={ly}>{formatDays(travelDays(ly, w5))}</td></tr>
+          {table.map(({ system, ly, via }) => (
+            <tr><th scope="row">{system.name}</th><td>{ly.toFixed(2)} ly</td><td data-ly={ly}>{formatDays(travelDays(ly, w5))}</td>
+              {map.corridors.length > 0 && <td>{via ? <><span data-ly={via.eq}>{formatDays(travelDays(via.eq, w5))}</span> via {via.through}</> : <span class="muted">—</span>}</td>}</tr>
           ))}
         </tbody>
       </table>
@@ -243,7 +257,7 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
       {asset(map.art?.chart) && <p><a href={asset(map.art?.chart)!}>Printable chart (image)</a></p>}
     </section>
   </div>
-  <p class="muted small">Times use v = w<sup>10/3</sup> c over open space; impulse is taken as a quarter of light speed. Region extents and the Geometry's extent are estimates. Multiple-star systems are drawn symbolically.</p>
+  <p class="muted small">Times use v = w<sup>10/3</sup> c over open space{factor > 1 && `, ${factor}× that inside a Geometry corridor`}. Corridors are entered at their marked entry points or at {by.get(map.corridors[0]?.hub ?? '')?.name ?? 'the hub'}. Impulse is taken as a quarter of light speed. Region extents and the Geometry's extent are estimates. Multiple-star systems are drawn symbolically.</p>
 </Layout>
 
 <script>
@@ -276,7 +290,7 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
   .zoom { display: flex; gap: var(--space-2); margin-left: auto; }
 
   .stage { display: grid; gap: var(--space-4); }
-  @media (min-width: 1100px) { .stage:has(.detail:not([hidden])) { grid-template-columns: 1fr 320px; } }
+  @media (min-width: 1100px) { .stage:has(.detail:not([hidden])) { grid-template-columns: 1fr 360px; } }
   .stage { align-items: start; }
   .frame {
     background: var(--map-bg); border: 1px solid var(--border); border-radius: var(--radius-lg);
@@ -307,8 +321,11 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
   .corridors .entry { fill: none; stroke: var(--map-corridor); stroke-width: 1.2; }
   @keyframes corridor-pulse { to { stroke-dashoffset: -50; } }
   @media (prefers-reduced-motion: reduce) { .corridors .pulse { animation: none; } }
-  .route.off { display: none; }
-  .route { stroke: var(--map-route); stroke-width: 2.5; stroke-linecap: round; }
+  .route :global(polyline) { fill: none; stroke: var(--map-halo); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
+  .route :global(polyline.leg) { stroke: var(--map-route); stroke-width: 2.5; opacity: 1; }
+  .route :global(polyline.leg.in-corridor) { stroke-dasharray: 7 4; }
+  .route :global(circle) { fill: var(--map-route); stroke: var(--map-halo); stroke-width: 2; }
+  .route :global(text) { fill: var(--map-halo); font-size: 11px; font-weight: 700; text-anchor: middle; pointer-events: none; }
   .leaders line { stroke-width: 1; }
   .pointers line { stroke: var(--muted); stroke-width: 1.5; }
   .pointers polygon { fill: var(--muted); }
@@ -322,6 +339,7 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
   .lbl-anchor { fill: var(--map-corridor); font-size: 12px; }
   .lbl-time { fill: var(--fg); font-size: 13px; font-weight: 600; }
   .lbl-corridor { fill: var(--map-corridor); font-size: 10px; font-weight: 600; letter-spacing: 0.06em; }
+  .labels .lbl-corridor-time { fill: var(--map-corridor); }
   .lbl-border { fill: var(--map-border); font-size: 10px; letter-spacing: 0.06em; }
   .lbl-region { font-size: 12px; }
   .lbl-off { fill: var(--fg); font-size: 12px; }
@@ -332,6 +350,23 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
   .detail .faction { color: var(--muted); margin: 0 0 var(--space-3); }
   .detail table { margin-top: var(--space-3); }
   .detail caption { text-align: left; color: var(--muted); padding-bottom: var(--space-2); }
+  .detail button, .controls .check input { font: inherit; }
+  .detail :global(button) {
+    color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: var(--space-1) var(--space-3); min-height: 44px; cursor: pointer;
+  }
+  .detail :global(button:hover) { border-color: var(--link); }
+  .detail :global(td) { white-space: nowrap; }
+  .detail :global(td .via) { white-space: normal; }
+  .detail .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .route-panel { border-bottom: 1px solid var(--border); padding-bottom: var(--space-3); margin-bottom: var(--space-4); }
+  .stops { padding-left: var(--space-5); margin: 0; }
+  .stops :global(li) { margin: 0 0 var(--space-1); }
+  .stops :global(button) { min-height: 32px; min-width: 32px; padding: 0 var(--space-2); margin-left: var(--space-2); }
+  .detail :global(.via) { display: block; color: var(--muted); font-size: 0.9em; }
+  .detail tfoot th, .detail tfoot td { font-weight: 600; border-top: 1px solid var(--border); }
+  .controls .check { flex-direction: row; align-items: center; min-height: 44px; }
+  .controls .hint { margin: 0; align-self: center; }
 
   .legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-3) 0 0; font-size: var(--fs-sm); color: var(--muted); }
   .legend div { display: flex; align-items: center; gap: var(--space-2); }
