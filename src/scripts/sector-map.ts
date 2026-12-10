@@ -154,7 +154,7 @@ export function enhance(root: HTMLElement): void {
       ev.preventDefault();               // with JS, a click selects; the panel links to the entry
       if (moved) return;
       if ((ev as MouseEvent).shiftKey) addStop(s.slug);
-      else select(s.slug === selected ? null : s.slug);
+      else plainSelect(s.slug);
     });
     // Systems without an entry are <g tabindex=0>: give them Enter / Shift+Enter like links.
     if (s.el.tagName.toLowerCase() === 'g') {
@@ -162,12 +162,19 @@ export function enhance(root: HTMLElement): void {
         const k = ev as KeyboardEvent;
         if (k.key !== 'Enter' && k.key !== ' ') return;
         k.preventDefault();
-        if (k.shiftKey) addStop(s.slug); else select(s.slug === selected ? null : s.slug);
+        if (k.shiftKey) addStop(s.slug); else plainSelect(s.slug);
       });
     }
   }
+  /** A plain click starts over: it clears any route, and selects (or, if already selected, deselects) the system. */
+  function plainSelect(slug: string): void {
+    if (stops.length) { stops = []; renderRoute(); select(slug); return; }
+    select(slug === selected ? null : slug);
+  }
   root.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape') select(null);
+    if (ev.key !== 'Escape') return;
+    if (stops.length) { stops = []; renderRoute(); }
+    select(null);
   });
   q<HTMLButtonElement>('[data-route-add]')?.addEventListener('click', () => { if (selected) addStop(selected); });
 

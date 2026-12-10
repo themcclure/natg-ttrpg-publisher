@@ -72,21 +72,6 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
   </p>
 
   <div class="sector-map" data-sector-map data-anchor={anchor.slug} data-corridors={routeData} data-corridor-names={JSON.stringify(corridorName)}>
-    <div class="controls" data-controls hidden>
-      <label>Speed
-        <select data-speed>
-          {SPEEDS.map((s) => <option value={s.id} selected={s.id === DEFAULT_SPEED}>{s.label}</option>)}
-        </select>
-      </label>
-      {map.corridors.length > 0 && <label class="check"><input type="checkbox" data-use-corridors checked /> Use Geometry corridors</label>}
-      <p class="hint">Click a system for times from it. Shift-click systems to plot a route.</p>
-      <span class="zoom">
-        <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
-        <button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button>
-        <button type="button" data-zoom="reset">Reset</button>
-      </span>
-    </div>
-
     <div class="stage">
       <div class="frame" data-frame tabindex="0" aria-label="Map viewport. Arrow keys pan, plus and minus zoom.">
         <svg viewBox={`0 0 ${L.width} ${L.height}`} role="group" aria-label={`${map.title} chart`} data-svg>
@@ -191,6 +176,21 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
       </div>
 
       <aside class="detail" data-detail hidden>
+        <div class="detail-inner">
+        <div class="controls" data-controls hidden>
+          <label>Speed
+            <select data-speed>
+              {SPEEDS.map((s) => <option value={s.id} selected={s.id === DEFAULT_SPEED}>{s.label}</option>)}
+            </select>
+          </label>
+          {map.corridors.length > 0 && <label class="check"><input type="checkbox" data-use-corridors checked /> Use Geometry corridors</label>}
+          <p class="hint">Click a system for times from it. Shift-click to plot a route; a plain click starts over.</p>
+          <span class="zoom">
+            <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+            <button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button>
+            <button type="button" data-zoom="reset">Reset</button>
+          </span>
+        </div>
         <section class="route-panel" data-route-panel aria-live="polite" hidden>
           <h2>Route</h2>
           <ol class="stops" data-route-stops></ol>
@@ -201,7 +201,7 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
           </table>
           <p><button type="button" data-route-clear>Clear route</button></p>
         </section>
-        <p class="detail-empty" data-detail-empty>Select a system to see travel times from it. Shift-click systems, or use Add to route, to plot a route through several stops.</p>
+        <p class="detail-empty" data-detail-empty>Select a system to see travel times from it. Shift-click systems, or use Add to route, to plot a route through several stops. A plain click or Escape clears the route.</p>
         <div data-detail-body aria-live="polite" hidden>
           <h2 data-detail-name></h2>
           <p class="faction" data-detail-faction></p>
@@ -211,6 +211,7 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
             <caption>Fastest from here at <span data-speed-label>{w5.label.toLowerCase()}</span></caption>
             <tbody data-detail-times></tbody>
           </table>
+        </div>
         </div>
       </aside>
     </div>
@@ -276,19 +277,19 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
     margin: var(--space-5) 0 var(--space-5) calc((100% - var(--map-w)) / 2);
   }
   .controls {
-    display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-items: end;
-    margin-bottom: var(--space-3); font-size: var(--fs-sm); color: var(--muted);
+    display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center;
+    padding-bottom: var(--space-3); margin-bottom: var(--space-4); border-bottom: 1px solid var(--border);
+    font-size: var(--fs-sm); color: var(--muted);
   }
-  .controls label { display: flex; flex-direction: column; gap: var(--space-1); }
+  .controls label { display: flex; align-items: center; gap: var(--space-2); }
   .controls select, .controls button {
     font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); min-height: 44px;
   }
   .controls button { min-width: 44px; cursor: pointer; }
   .controls button:hover, .controls select:hover { border-color: var(--link); }
-  .controls output { color: var(--fg); min-height: 1.5em; align-self: center; }
-  .zoom { display: flex; gap: var(--space-2); margin-left: auto; }
-
+  .controls .hint { margin: 0; flex-basis: 100%; }
+  .zoom { display: flex; gap: var(--space-2); }
   .stage { display: grid; gap: var(--space-4); }
   @media (min-width: 1100px) { .stage:has(.detail:not([hidden])) { grid-template-columns: 1fr 360px; } }
   .stage { align-items: start; }
@@ -345,7 +346,13 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
   .lbl-off { fill: var(--fg); font-size: 12px; }
   .lbl-off-dist { fill: var(--muted); font-size: 10px; }
 
-  .detail { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-4); font-size: var(--fs-sm); }
+  .detail-inner { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-4); font-size: var(--fs-sm); }
+  /* Side by side: the sidebar takes the map's height (adds none of its own), and its
+     panel sticks to the viewport, scrolling inside, so the controls stay in view. */
+  @media (min-width: 1100px) {
+    .stage .detail { align-self: stretch; contain: size; }
+    .detail-inner { position: sticky; top: var(--space-3); max-height: min(100%, 100vh - 2 * var(--space-3)); overflow-y: auto; }
+  }
   .detail h2 { margin: 0 0 var(--space-1); font-size: var(--fs-lg); }
   .detail .faction { color: var(--muted); margin: 0 0 var(--space-3); }
   .detail table { margin-top: var(--space-3); }
@@ -365,8 +372,7 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
   .stops :global(button) { min-height: 32px; min-width: 32px; padding: 0 var(--space-2); margin-left: var(--space-2); }
   .detail :global(.via) { display: block; color: var(--muted); font-size: 0.9em; }
   .detail tfoot th, .detail tfoot td { font-weight: 600; border-top: 1px solid var(--border); }
-  .controls .check { flex-direction: row; align-items: center; min-height: 44px; }
-  .controls .hint { margin: 0; align-self: center; }
+  .controls .check { min-height: 44px; }
 
   .legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-3) 0 0; font-size: var(--fs-sm); color: var(--muted); }
   .legend div { display: flex; align-items: center; gap: var(--space-2); }
