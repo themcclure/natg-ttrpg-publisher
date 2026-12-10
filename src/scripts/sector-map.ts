@@ -100,7 +100,7 @@ export function enhance(root: HTMLElement): void {
     const tbody = q<HTMLElement>('[data-detail-times]')!;
     tbody.replaceChildren(...rows.map(({ o, l }) => legRow(o.name, l)));
     const add = q<HTMLButtonElement>('[data-route-add]');
-    if (add) add.textContent = stops.length ? 'Add to route' : 'Start route here';
+    if (add) add.textContent = stops.includes(s.slug) ? 'Remove from route' : stops.length ? 'Add to route' : 'Start route here';
   }
 
   /** name | ly | time (+ "via … corridor") */
@@ -140,6 +140,18 @@ export function enhance(root: HTMLElement): void {
   }
 
   /** Append a stop. Starting a route from nothing uses the selected system as the origin. */
+  /** Shift-click: the selected system, if it is a stop, comes off the route (its last visit); anything else is added. */
+  function toggleStop(slug: string): void {
+    if (slug === selected && stops.includes(slug)) removeStop(stops.lastIndexOf(slug));
+    else addStop(slug);
+  }
+
+  function removeStop(i: number): void {
+    stops.splice(i, 1);
+    stops = stops.filter((v, j) => j === 0 || v !== stops[j - 1]);   // no back-to-back duplicates
+    syncUrl(); renderDetail(); renderRoute();
+  }
+
   function addStop(slug: string): void {
     if (!stops.length && selected && selected !== slug) stops.push(selected);
     if (stops[stops.length - 1] !== slug) stops.push(slug);
@@ -153,8 +165,8 @@ export function enhance(root: HTMLElement): void {
     s.el.addEventListener('click', (ev) => {
       ev.preventDefault();               // with JS, a click selects; the panel links to the entry
       if (moved) return;
-      if ((ev as MouseEvent).shiftKey) addStop(s.slug);
-      else plainSelect(s.slug);
+      if ((ev as MouseEvent).shiftKey) toggleStop(s.slug);
+      else select(s.slug === selected ? null : s.slug);
     });
     // Systems without an entry are <g tabindex=0>: give them Enter / Shift+Enter like links.
     if (s.el.tagName.toLowerCase() === 'g') {
@@ -162,21 +174,22 @@ export function enhance(root: HTMLElement): void {
         const k = ev as KeyboardEvent;
         if (k.key !== 'Enter' && k.key !== ' ') return;
         k.preventDefault();
-        if (k.shiftKey) addStop(s.slug); else plainSelect(s.slug);
+        if (k.shiftKey) toggleStop(s.slug); else select(s.slug === selected ? null : s.slug);
       });
     }
   }
-  /** A plain click starts over: it clears any route, and selects (or, if already selected, deselects) the system. */
-  function plainSelect(slug: string): void {
-    if (stops.length) { stops = []; renderRoute(); select(slug); return; }
-    select(slug === selected ? null : slug);
-  }
+  // A click on empty map space (not a drag, not a system) clears the route.
+  frame.addEventListener('click', (ev) => {
+    if (moved || (ev.target as Element).closest('[data-sys]') || !stops.length) return;
+    stops = [];
+    syncUrl(); renderDetail(); renderRoute();
+  });
   root.addEventListener('keydown', (ev) => {
     if (ev.key !== 'Escape') return;
     if (stops.length) { stops = []; renderRoute(); }
     select(null);
   });
-  q<HTMLButtonElement>('[data-route-add]')?.addEventListener('click', () => { if (selected) addStop(selected); });
+  q<HTMLButtonElement>('[data-route-add]')?.addEventListener('click', () => { if (selected) toggleStop(selected); });
 
   // ---------------------------------------------------------------- route
   const panel = q<HTMLElement>('[data-route-panel]');
@@ -220,11 +233,7 @@ export function enhance(root: HTMLElement): void {
       rm.type = 'button';
       rm.textContent = '×';
       rm.setAttribute('aria-label', `Remove stop ${i + 1}, ${systems.get(slug)?.name ?? slug}`);
-      rm.addEventListener('click', () => {
-        stops.splice(i, 1);
-        stops = stops.filter((v, j) => j === 0 || v !== stops[j - 1]);   // no back-to-back duplicates
-        syncUrl(); renderDetail(); renderRoute();
-      });
+      rm.addEventListener('click', () => removeStop(i));
       li.append(rm);
       return li;
     }));

@@ -184,7 +184,7 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
             </select>
           </label>
           {map.corridors.length > 0 && <label class="check"><input type="checkbox" data-use-corridors checked /> Use Geometry corridors</label>}
-          <p class="hint">Click a system for times from it. Shift-click to plot a route; a plain click starts over.</p>
+          <p class="hint">Click a system for times from it. Shift-click to add a route stop, shift-click it again to remove it. Click empty space to clear the route.</p>
           <span class="zoom">
             <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
             <button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button>
@@ -201,7 +201,7 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
           </table>
           <p><button type="button" data-route-clear>Clear route</button></p>
         </section>
-        <p class="detail-empty" data-detail-empty>Select a system to see travel times from it. Shift-click systems, or use Add to route, to plot a route through several stops. A plain click or Escape clears the route.</p>
+        <p class="detail-empty" data-detail-empty>Select a system to see travel times from it. Shift-click systems, or use Add to route, to plot a route through several stops. Click empty map space or press Escape to clear the route.</p>
         <div data-detail-body aria-live="polite" hidden>
           <h2 data-detail-name></h2>
           <p class="faction" data-detail-faction></p>
