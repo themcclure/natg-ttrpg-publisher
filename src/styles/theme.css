@@ -79,6 +79,16 @@
   --max-content: 70ch;
   --max-page:    980px;
 
+  /* Sector map chrome (ADR-0006). Region and star colours come from map data. */
+  --map-bg:       #03050c;
+  --map-grid:     #30487a;
+  --map-box:      #5b7fc4;
+  --map-border:   #4f8dff;
+  --map-lane:     #b9c8ea;
+  --map-corridor: #96ecff;
+  --map-route:    #ff9966;
+  --map-halo:     #03050c;
+
   /* Motion */
   --transition-fast: 150ms ease;
 }

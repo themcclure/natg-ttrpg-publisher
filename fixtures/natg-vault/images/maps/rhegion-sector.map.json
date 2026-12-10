@@ -1,0 +1,18 @@
+{
+  "id": "rhegion-sector",
+  "title": "Rhegion Sector",
+  "sector": { "size_ly": [10, 10], "anchor": "vell-prime-system", "anchor_label": "Starbase Kappa" },
+  "systems": [
+    { "slug": "vell-prime-system", "name": "Vell Prime", "abbrev": "VP", "faction": "Federation",
+      "summary": "A main-sequence system hosting Starbase Kappa.", "coords": [6, 6],
+      "stars": [{ "spectral": "G2V", "color": "#fff4e8" }] },
+    { "slug": "placeholder-unlinked", "name": "Placeholder Drift", "faction": "Unaligned",
+      "summary": "Fixture system with no location entry (exercises the unlinked path).", "coords": [3, 3],
+      "stars": [{ "spectral": "M4V", "color": "#ffb46b" }, { "spectral": "M5V", "color": "#ffa65a" }] }
+  ],
+  "spokes": [ { "from": "vell-prime-system", "to": "placeholder-unlinked", "distance_ly": 4.243 } ],
+  "corridors": [],
+  "border": { "name": "Federation border", "curve": [[1, 10], [2, 6], [1, 0]] },
+  "influence": [ { "system": "placeholder-unlinked", "center": [3, 3], "radius_ly": 1, "color": "#c8ccd6", "label": "Unaligned" } ],
+  "offsector": [ { "name": "Placeholder Starbase", "bearing_deg": -60, "distance": "~20 ly" } ]
+}

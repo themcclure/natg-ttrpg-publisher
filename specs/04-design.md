@@ -140,6 +140,19 @@ Metadata strip for locations: kind · sovereignty.
 
 ---
 
+### 11. Sector map (`/encyclopedia/maps/[id]/`)
+
+- Breadcrumbs: Home › Encyclopedia › Maps › map title.
+- The map is full content width at a fixed aspect, on a dark panel. Layers from back to front: starfield art, Geometry art, grid, regions (dotted outlines, labelled by owner), border, the anchor's direct lanes (dashed, each carrying its travel time), corridors (animated pulse), systems (glow plus label), and off-map pointers at the edge.
+- The control bar sits above the map:
+  - a speed selector (Impulse, Warp 1 to 9; default Warp 5);
+  - zoom in, zoom out and reset buttons;
+  - a "From" and "To" route pair, with a readout showing distance and time.
+- The detail panel sits beside the map on wide screens and below it on narrow ones. It shows the selected system's name, faction, summary, a link to its entry, and the time to every other system at the current speed.
+- Below the map: a legend, a system list, the travel table from the anchor, and a link to the printable chart.
+- Keyboard: Tab moves through the system links in reading order. Enter on a focused system selects it (with JS) or follows the link (without). Arrow keys pan and +/- zoom while the map has focus. Escape clears the selection.
+- No JS: the map, lanes, times (at warp 5), lists and table all render. The controls are not shown.
+
 ## Navigation & interaction patterns
 
 ### Links and wikilinks
@@ -180,7 +193,7 @@ All of these extend R-NF-02 (WCAG 2.1 AA) with specifics.
 - **Images**: every `<img>` has `alt`; author-written alt preferred, filename fallback warned but not blocking (R-NF-19).
 - **Touch targets**: interactive elements ≥ 44×44 px.
 - **Language**: `<html lang="en">`.
-- **No keyboard traps**: the site has no modals, menus, or interactive widgets in v1. Maintain this constraint — if anything interactive is added, it must be fully keyboard-navigable.
+- **No keyboard traps**: the site has no modals or menus. The only interactive widget is the sector map (template 11, ADR-0006); it, and anything interactive added later, must be fully keyboard-navigable.
 
 ---
 

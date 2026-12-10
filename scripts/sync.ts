@@ -14,11 +14,12 @@ const SUPPORTED_EXTENSIONS = new Set([
   '.md',
   '.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg',
   '.pdf',
+  '.json', // only images/maps/*.map.json (R-F-60); see isMapDataPath
 ]);
 
 // Asset extensions are mirrored to public/_assets/ for direct serving (R-F-02).
 const ASSET_EXTENSIONS = new Set([
-  '.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.pdf',
+  '.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.pdf', '.json',
 ]);
 
 // R-F-04: known top-level folders. Anything else triggers a warning.
@@ -145,6 +146,11 @@ async function walk(root: string, current: string, counts: SyncCounts): Promise<
       continue;
     }
 
+    if (extname(entry.name).toLowerCase() === '.json' && !isMapDataPath(relPath)) {
+      counts.skipped++;
+      continue;
+    }
+
     if (!SUPPORTED_EXTENSIONS.has(extname(entry.name).toLowerCase())) {
       counts.skipped++;
       continue;
@@ -204,6 +210,12 @@ function isSeasonMetaPath(relPath: string): boolean {
   // Normalize separators for cross-platform match.
   const normalized = relPath.split(/[\\/]/).join('/');
   return /^episodes\/S\d{2}\/_season\.md$/.test(normalized);
+}
+
+/** Sector-map data is the only JSON sync accepts: images/maps/<id>.map.json (R-F-60, ADR-0006). */
+function isMapDataPath(relPath: string): boolean {
+  const normalized = relPath.split(/[\\/]/).join('/');
+  return /^images\/maps\/[a-z0-9-]+\.map\.json$/.test(normalized);
 }
 
 /** Returns S##E## for a file directly inside handouts/S##E##/, else null. */

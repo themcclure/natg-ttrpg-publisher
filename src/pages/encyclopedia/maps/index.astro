@@ -1,0 +1,18 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { loadMaps } from '../../../lib/maps.ts';
+
+const maps = await loadMaps();
+---
+<Layout title="Maps">
+  <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Encyclopedia', href: '/encyclopedia/' }, { label: 'Maps' }]} />
+  <h1>Maps</h1>
+  {maps.length === 0
+    ? <p>No charts have been published yet.</p>
+    : <ul>{maps.map((m) => <li><a href={`/encyclopedia/maps/${m.id}/`}>{m.title}</a> <span class="muted">· {m.systems.length} systems</span></li>)}</ul>}
+</Layout>
+
+<style>
+  .muted { color: var(--muted); }
+</style>

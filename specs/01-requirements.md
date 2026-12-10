@@ -10,7 +10,7 @@ Requirement IDs are stable. Other specs cite them (e.g. "satisfies R-F-12"). App
 
 - **R-F-01** A configurable source folder path identifies the Obsidian vault slice to publish. Path is read from a project-level config (not hard-coded).
 - **R-F-02** A `sync` command copies all supported files from the source folder into `src/content/` within the repo. `src/content/` is treated as a build artifact: fully overwritten on each sync, never hand-edited. In addition, asset files (images and PDFs) are mirrored into `public/_assets/` (flat, by basename) so the static-site build can serve them directly; `public/_assets/` is the same kind of build artifact as `src/content/` (overwritten on each sync, committed for Vercel reproducibility, never hand-edited). Filename collisions in the flat mirror emit a sync-time warning; the M4-full link index will resolve them properly.
-- **R-F-03** Supported file types: `.md`, image formats (`.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.svg`), and `.pdf`.
+- **R-F-03** Supported file types: `.md`, image formats (`.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.svg`), and `.pdf`. Also `.json`, but only as sector-map data at `images/maps/*.map.json` (R-F-60); JSON anywhere else is skipped.
 - **R-F-04** Folder structure under the source root is preserved under `src/content/`. Recognized top-level folders: the collection folders `characters/`, `factions/`, `locations/`, `npcs/`, `starships/`, `timelines/`, `handouts/S##E##/`, `episodes/S##E##/`, plus the asset-carrier folder `images/` (not a content collection; holds image files referenced by wikilinks elsewhere). Other top-level folders are still copied but emit a sync-time warning so a drift in the source vault's shape is noticed early.
 - **R-F-05** Files whose names start with `_` or `.` are skipped. **`CLAUDE.md` files at any depth in the source tree are skipped** — they belong to the authoring environment, not the published encyclopedia. `episodes/S##/_season.md` is explicitly whitelisted despite its leading underscore (see R-F-16).
 - **R-F-06** Sync is idempotent: running it twice against an unchanged source produces no diff in `src/content/`.
@@ -48,6 +48,20 @@ Requirement IDs are stable. Other specs cite them (e.g. "satisfies R-F-12"). App
 - **R-F-43** The landing page highlights the **current episode** (see R-F-44) and links to the three top-level sections.
 - **R-F-44** "Current episode" is defined as the episode with the highest `S##E##` present in `src/content/episodes/`. No separate config flag in v1.
 - **R-F-45** Every entity page shows: title, aliases (if any), rendered body, backlinks section.
+
+### Sector maps
+
+- **R-F-60** Sync mirrors `images/maps/*.map.json` files into `public/_assets/` with the other assets. Each file is one map, identified by its basename without `.map.json`. The build validates every map against the map schema (`03-content-model.md` § Sector maps) and fails on a malformed file. See ADR-0006.
+- **R-F-61** `/encyclopedia/maps/` lists the synced maps; `/encyclopedia/maps/[id]/` renders one. The Encyclopedia landing links to the maps index when at least one map exists.
+- **R-F-62** A map page is fully readable without JavaScript (R-NF-01). The build renders it as inline SVG: the art layers, grid, border, regions, corridors, the anchor's direct lanes labelled with their warp-5 travel times, systems and off-map pointers. Below it come a system list linking each system to its location page, and a travel table from the anchor system. Every system marker in the SVG is a link to its location page.
+- **R-F-63** With JavaScript, a map page adds:
+  - pan and zoom by pointer, wheel, on-screen buttons and keyboard;
+  - selecting a system, which shows its summary and its travel time to every other system;
+  - a speed selector (impulse at 0.25 c, then warp 1 to 9 using v = w^(10/3) c), which updates every displayed time;
+  - a two-system route readout.
+
+  All controls are keyboard-operable. Animated decoration stops under `prefers-reduced-motion`.
+- **R-F-64** A location page whose entry id is a system on a map links to that map, with the system preselected (`/encyclopedia/maps/[id]/?system=<system-id>`; a query, not a fragment, so the page doesn't jump to the marker). `?speed=<impulse|w1..w9>` preselects a speed and `?from=<id>&to=<id>` a route.
 
 ### Build & deploy
 

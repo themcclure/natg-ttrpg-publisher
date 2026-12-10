@@ -163,6 +163,25 @@ PDFs carry no frontmatter. They are surfaced on their episode page as a download
 
 ---
 
+## Sector maps
+
+Not a content collection. A map is a JSON file at `images/maps/<id>.map.json` in the source, mirrored to `public/_assets/` by sync (R-F-60, ADR-0006). The upstream generator writes it; the publisher only reads it. Units are light-years on a flat plane. +x is east and +y is north, so screen y is flipped.
+
+| Field                | Shape                                                                                         |
+|----------------------|-----------------------------------------------------------------------------------------------|
+| `id`, `title`        | strings; `id` must equal the file's basename                                                  |
+| `sector`             | `{ size_ly: [w, h], anchor: systemId, anchor_label? }`                                        |
+| `systems[]`          | `{ slug, name, abbrev?, faction?, summary?, coords: [x, y], stars: [{ spectral, color }] }`; `slug` is the location entry id |
+| `spokes[]`, `pairs[]`| `{ from, to, distance_ly, days: { "<warp>": number } }` (direct, open-space)                  |
+| `corridors[]`        | `{ id, capital, hub, approach_ly, entry_point: [x, y], polyline: [[x, y], ...] }`             |
+| `corridor_note`      | optional string (qualitative corridor travel)                                                 |
+| `border`             | optional `{ name, curve: [[x, y], ...] }`                                                     |
+| `influence[]`        | `{ system, center: [x, y], radius_ly, color, label }`                                         |
+| `offsector[]`        | `{ name, bearing_deg, distance, distance_ly?, position?: [x, y] }`; `distance` is display text, used when `distance_ly` (number or `[lo, hi]`) is absent |
+| `art`                | optional `{ frame_ly: [x0, y0, x1, y1], starfield?, geometry?, chart? }` (asset basenames)    |
+
+Validation is a Zod schema in `src/lib/maps.ts`. A malformed map fails the build with the file name (R-NF-18). A `slug` that matches no location entry is a build warning, not a failure, and that system renders without a link.
+
 ## Summary Zod sketch
 
 Illustrative, not the final implementation. Real schemas will live in `src/content/config.ts`.

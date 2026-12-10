@@ -164,6 +164,17 @@ Each milestone from `06-build-plan.md` has a short checklist to run before decla
 
 ---
 
+### M7 — Sector map
+
+- [ ] `npm run sync` against a vault with `images/maps/x.map.json` puts it in `public/_assets/`; a stray `.json` elsewhere is skipped.
+- [ ] A map whose `id` doesn't match its filename, or that is missing `systems`, fails `npm run build` with the file name.
+- [ ] JS disabled: the map SVG, lane times, system list and travel table all render; the controls are hidden.
+- [ ] JS enabled: Impulse and Warp 1, 5 and 9 each change every time on the page; Persephone to Fenric's Star is 6.2 d at Warp 5.
+- [ ] Keyboard only: tab to each system, select it with Enter, change speed, pan with the arrows, zoom with +/-, clear with Escape.
+- [ ] `prefers-reduced-motion`: the corridor pulses are static.
+- [ ] `grep -L '<script>' dist/encyclopedia/maps/*/index.html`: no inline scripts.
+- [ ] A location page for a mapped system shows "View on the sector map".
+
 ## What's explicitly NOT being tested (v1)
 
 - **End-to-end browser automation** (Playwright, Cypress). Cost-prohibitive for a static site whose interactivity is "click a link."

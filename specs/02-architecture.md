@@ -48,6 +48,7 @@ Key invariant: **`src/content/` is the build-time source of truth.** The externa
 3. Recursively walk the source (see R-F-03) and route files by type:
    - **Markdown** (`.md`) → `src/content/<relPath>` (preserving folder structure).
    - **Assets** (images, PDFs) → `public/_assets/<basename>` (flat by basename per ADR-0002). The vault's organizational structure for assets — whether they sit in `images/` or alongside markdown in a collection folder — is collapsed to a single flat URL space at serve time.
+   - **Sector-map data** (`images/maps/*.map.json`) → `public/_assets/<basename>`, like other assets (R-F-60, ADR-0006). Other `.json` files are skipped.
    - **PDF handout manifest** → `src/content/handouts/_pdf-handouts.json`. Flattening drops the `handouts/S##E##/` folder that ties a PDF to its episode, so sync records `{episode, filename, size}` for every PDF directly inside a `handouts/S##E##/` folder and writes the list here. Episode pages read it to list PDF handouts (R-F-31). Generated on every sync, never hand-edited; it is part of the `src/content/` build artifact.
 4. Skip files starting with `_` or `.`; skip any `CLAUDE.md` at any depth. Preserve `episodes/S##/_season.md` (leading underscore but name-matched).
 5. Print a summary: files copied per collection, bytes, asset basename collisions, duration.
@@ -91,7 +92,9 @@ During build, as each entry's links are resolved, the reverse edges are accumula
 | `/episodes/[season]/`                           | Season page (e.g. `/episodes/S00/`)               | Derived; uses `_season.md` display name   |
 | `/episodes/[season]/[episode]/`                 | Episode page (e.g. `/episodes/S00/S00E01/`)       | `episodes/S##E##/index.md`                |
 | `/episodes/[season]/[episode]/handouts/[slug]/` | Handout page (markdown handouts only)             | `handouts/S##E##/[slug].md`               |
-| `/_assets/<basename>`                           | Images and PDFs (direct file serving)             | `public/_assets/` (flat mirror)           |
+| `/encyclopedia/maps/`                           | Sector maps index                                 | `public/_assets/*.map.json`               |
+| `/encyclopedia/maps/[id]/`                      | Sector map (static SVG, JS-enhanced; ADR-0006)    | `public/_assets/[id].map.json`            |
+| `/_assets/<basename>`                           | Images, PDFs and map data (direct file serving)   | `public/_assets/` (flat mirror)           |
 
 Slug rules: kebab-case from filename, lowercased. Collisions within a collection fail the build.
 
@@ -119,7 +122,7 @@ No per-collection config; collections are discovered by folder name.
 
 - No database. Everything is flat files + build-time derivation.
 - No serverless functions. Fully static output.
-- No client-side framework (React/Vue/Svelte). Astro-native components only.
+- No client-side framework (React/Vue/Svelte). Astro-native components only. The one client-side module, the sector-map enhancement (ADR-0006), is vanilla TypeScript.
 - No search index. Deferred; if added later, likely Pagefind (build-time static index).
 - No preview environments per branch. Single deploy pipeline.
 
@@ -130,5 +133,6 @@ No per-collection config; collections are discovered by folder name.
 - **ADR-0001** — Hosting target (Vercel).
 - **ADR-0002** — Wikilink resolution algorithm.
 - **ADR-0003** — Sync strategy (copy vs. symlink vs. direct read).
+- **ADR-0006** — Interactive sector map (static SVG + vanilla-TS enhancement).
 
 Future ADRs expected as implementation proceeds (image handling, search, deploy automation).

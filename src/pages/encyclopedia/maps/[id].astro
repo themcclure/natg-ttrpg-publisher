@@ -1,0 +1,354 @@
+---
+/**
+ * Sector map (R-F-61..63, ADR-0006). Fully rendered at build time as SVG;
+ * src/scripts/sector-map.ts adds speed, selection, routes, pan and zoom.
+ */
+import Layout from '../../../layouts/Layout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { getCollection } from 'astro:content';
+import { entityUrl } from '../../../lib/urls.ts';
+import { loadMaps, layoutMap, anchorTable, offsectorParts, UNITS_PER_LY, type SectorMap } from '../../../lib/maps.ts';
+import { SPEEDS, DEFAULT_SPEED, speedById, travelDays, formatDays } from '../../../lib/travel.ts';
+
+export async function getStaticPaths() {
+  const maps = await loadMaps();
+  return maps.map((map) => ({ params: { id: map.id }, props: { map } }));
+}
+
+type Props = { map: SectorMap };
+const { map } = Astro.props as Props;
+const L = layoutMap(map);
+const S = UNITS_PER_LY;
+const [sw, sh] = map.sector.size_ly;
+const locations = new Set((await getCollection('locations')).map((e) => e.id));
+const href = (slug: string) => (locations.has(slug) ? entityUrl('locations', slug) : null);
+for (const s of map.systems) {
+  if (!href(s.slug)) console.warn(`  map ${map.id}: system "${s.slug}" has no location entry; rendered without a link`);
+}
+const by = new Map(map.systems.map((s) => [s.slug, s]));
+const anchor = by.get(map.sector.anchor) ?? map.systems[0]!;
+const w5 = speedById(DEFAULT_SPEED);
+const table = anchorTable(map);
+const asset = (f?: string) => (f ? `/_assets/${f}` : null);
+
+// One radial gradient per star colour.
+const colors = [...new Set(map.systems.flatMap((s) => s.stars.map((st) => st.color.toLowerCase())))];
+const gid = (c: string) => `glow-${c.slice(1).toLowerCase()}`;
+
+function starOffsets(n: number): [number, number][] {
+  if (n === 1) return [[0, 0]];
+  return Array.from({ length: n }, (_, i) => {
+    const a = Math.PI / 2 + (2 * Math.PI * i) / n;
+    return [0.2 * S * Math.cos(a), -0.2 * S * Math.sin(a)];
+  });
+}
+const pathOf = (pts: readonly (readonly number[])[]) =>
+  pts.map((p, i) => `${i ? 'L' : 'M'}${L.P(p).map((v) => v.toFixed(1)).join(' ')}`).join(' ');
+const gridFine: number[] = [], gridMajor: number[] = [];
+for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v);
+---
+<Layout title={map.title} description={`Interactive chart of the ${map.title}.`}>
+  <Breadcrumbs crumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'Encyclopedia', href: '/encyclopedia/' },
+    { label: 'Maps', href: '/encyclopedia/maps/' },
+    { label: map.title },
+  ]} />
+  <h1>{map.title}</h1>
+  <p class="lede">
+    Distances in light-years; one grid square is one light-year. Travel times are for open space at
+    <span data-speed-label>{w5.label.toLowerCase()}</span>.
+    {map.corridor_note && <> {map.corridor_note}</>}
+  </p>
+
+  <div class="sector-map" data-sector-map data-anchor={anchor.slug}>
+    <div class="controls" data-controls hidden>
+      <label>Speed
+        <select data-speed>
+          {SPEEDS.map((s) => <option value={s.id} selected={s.id === DEFAULT_SPEED}>{s.label}</option>)}
+        </select>
+      </label>
+      <label>From
+        <select data-route-from>
+          <option value="">—</option>
+          {map.systems.map((s) => <option value={s.slug}>{s.name}</option>)}
+        </select>
+      </label>
+      <label>To
+        <select data-route-to>
+          <option value="">—</option>
+          {map.systems.map((s) => <option value={s.slug}>{s.name}</option>)}
+        </select>
+      </label>
+      <output data-route-out aria-live="polite"></output>
+      <span class="zoom">
+        <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+        <button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button>
+        <button type="button" data-zoom="reset">Reset</button>
+      </span>
+    </div>
+
+    <div class="stage">
+      <div class="frame" data-frame tabindex="0" aria-label="Map viewport. Arrow keys pan, plus and minus zoom.">
+        <svg viewBox={`0 0 ${L.width} ${L.height}`} role="group" aria-label={`${map.title} chart`} data-svg>
+          <defs>
+            {colors.map((c) => (
+              <radialGradient id={gid(c)}>
+                <stop offset="0" stop-color={c} stop-opacity="0.9" />
+                <stop offset="0.35" stop-color={c} stop-opacity="0.35" />
+                <stop offset="1" stop-color={c} stop-opacity="0" />
+              </radialGradient>
+            ))}
+          </defs>
+          <rect class="bg" x="0" y="0" width={L.width} height={L.height} />
+          {asset(map.art?.starfield) && <image href={asset(map.art?.starfield)!} x="0" y="0" width={L.width} height={L.height} preserveAspectRatio="none" />}
+          {asset(map.art?.geometry) && <image class="art-geometry" href={asset(map.art?.geometry)!} x="0" y="0" width={L.width} height={L.height} preserveAspectRatio="none" />}
+
+          <g class="grid" aria-hidden="true">
+            {gridFine.map((v) => <>
+              {v < sw && <line class="fine" x1={L.P([v, 0])[0]} y1={L.P([v, 0])[1]} x2={L.P([v, sh])[0]} y2={L.P([v, sh])[1]} />}
+              {v < sh && <line class="fine" x1={L.P([0, v])[0]} y1={L.P([0, v])[1]} x2={L.P([sw, v])[0]} y2={L.P([sw, v])[1]} />}
+            </>)}
+            {gridMajor.map((v) => <>
+              {v < sw && <line class="major" x1={L.P([v, 0])[0]} y1={L.P([v, 0])[1]} x2={L.P([v, sh])[0]} y2={L.P([v, sh])[1]} />}
+              {v < sh && <line class="major" x1={L.P([0, v])[0]} y1={L.P([0, v])[1]} x2={L.P([sw, v])[0]} y2={L.P([sw, v])[1]} />}
+            </>)}
+            <rect class="box" x={L.P([0, sh])[0]} y={L.P([0, sh])[1]} width={sw * S} height={sh * S} />
+            {[0, 5, 10, 15, 20].filter((v) => v <= sw).map((v) => <text class="axis" x={L.P([v, 0])[0]} y={L.P([v, 0])[1] + 14} text-anchor="middle">{v}</text>)}
+            {[5, 10, 15, 20].filter((v) => v <= sh).map((v) => <text class="axis" x={L.P([0, v])[0] - 6} y={L.P([0, v])[1] + 4} text-anchor="end">{v}</text>)}
+          </g>
+
+          <g class="regions" aria-hidden="true">
+            {map.influence.map((r) => (
+              <circle cx={L.P(r.center)[0]} cy={L.P(r.center)[1]} r={r.radius_ly * S} stroke={r.color} fill={r.color} />
+            ))}
+          </g>
+
+          {map.border && <path class="border" d={pathOf(map.border.curve)} aria-hidden="true" />}
+
+          <g class="lanes" aria-hidden="true">
+            {map.spokes.map((sp) => {
+              const a = by.get(sp.from), b = by.get(sp.to);
+              return a && b && <line data-lane={`${sp.from} ${sp.to}`} x1={L.P(a.coords)[0]} y1={L.P(a.coords)[1]} x2={L.P(b.coords)[0]} y2={L.P(b.coords)[1]} />;
+            })}
+          </g>
+
+          <g class="corridors" aria-hidden="true">
+            {map.corridors.map((c) => {
+              const hub = by.get(c.hub);
+              if (!hub) return null;
+              const d = pathOf([c.entry_point, hub.coords]);
+              return <g>
+                <path class="tube" d={d} />
+                <path class="pulse" d={d} />
+                <path class="core" d={d} />
+                <circle class="entry" cx={L.P(c.entry_point)[0]} cy={L.P(c.entry_point)[1]} r={0.16 * S} />
+              </g>;
+            })}
+          </g>
+
+          <line class="route off" data-route-line x1="0" y1="0" x2="0" y2="0" />
+
+          <g class="leaders" aria-hidden="true">
+            {L.leaders.map((l) => <><line x1={l.a[0]} y1={l.a[1]} x2={l.b[0]} y2={l.b[1]} stroke={l.color} /><circle cx={l.a[0]} cy={l.a[1]} r="2.5" fill={l.color} /></>)}
+          </g>
+          <g class="pointers" aria-hidden="true">
+            {L.pointers.map(({ tip, tail }) => {
+              const a = Math.atan2(tip[1] - tail[1], tip[0] - tail[0]);
+              const w = (k: number) => `${tip[0] - 10 * Math.cos(a + k)},${tip[1] - 10 * Math.sin(a + k)}`;
+              return <><line x1={tail[0]} y1={tail[1]} x2={tip[0]} y2={tip[1]} /><polygon points={`${tip[0]},${tip[1]} ${w(0.45)} ${w(-0.45)}`} /></>;
+            })}
+          </g>
+
+          <g class="systems">
+            {map.systems.map((s) => {
+              const [cx, cy] = L.P(s.coords);
+              const link = href(s.slug);
+              const offs = starOffsets(s.stars.length);
+              const data = { 'data-sys': s.slug, 'data-x': s.coords[0], 'data-y': s.coords[1], 'data-name': s.name, 'data-faction': s.faction ?? '', 'data-summary': s.summary ?? '' };
+              const body = <>
+                <title>{s.name}{s.faction ? ` (${s.faction})` : ''}</title>
+                {s.stars.map((st, i) => <circle class="glow" cx={cx + offs[i]![0]} cy={cy + offs[i]![1]} r={(i ? 0.7 : 1) * 0.55 * S} fill={`url(#${gid(st.color.toLowerCase())})`} />)}
+                {s.stars.map((st, i) => <circle class="core" cx={cx + offs[i]![0]} cy={cy + offs[i]![1]} r={(i ? 0.7 : 1) * 0.11 * S} fill={st.color} />)}
+                <circle class="hit" cx={cx} cy={cy} r="16" />
+                <circle class="ring" cx={cx} cy={cy} r="18" />
+              </>;
+              return link
+                ? <a href={link} id={s.slug} class="sys" {...data}>{body}</a>
+                : <g id={s.slug} class="sys" tabindex="0" {...data}>{body}</g>;
+            })}
+          </g>
+
+          <g class="labels" aria-hidden="true">
+            {L.texts.map((t) => (
+              <text class={t.cls} x={t.x.toFixed(1)} y={t.y.toFixed(1)} text-anchor={t.anchor}
+                transform={t.rotate !== undefined ? `rotate(${t.rotate.toFixed(2)} ${t.x.toFixed(1)} ${t.y.toFixed(1)})` : undefined}
+                fill={t.color} data-ly={t.ly}>{t.parts ? t.parts.map((p) => p.ly !== undefined ? <tspan data-ly={p.ly} data-fmt="long">{p.text}</tspan> : p.text) : t.text}</text>
+            ))}
+          </g>
+        </svg>
+      </div>
+
+      <aside class="detail" data-detail aria-live="polite" hidden>
+        <p class="detail-empty" data-detail-empty>Select a system to see travel times from it.</p>
+        <div data-detail-body hidden>
+          <h2 data-detail-name></h2>
+          <p class="faction" data-detail-faction></p>
+          <p data-detail-summary></p>
+          <p><a data-detail-link href="#">Read the entry</a></p>
+          <table>
+            <caption>From here at <span data-speed-label>{w5.label.toLowerCase()}</span></caption>
+            <tbody data-detail-times></tbody>
+          </table>
+        </div>
+      </aside>
+    </div>
+
+    <dl class="legend">
+      <div><dt><span class="key key-time">6.2 d</span></dt><dd>Travel time from {map.sector.anchor_label ?? anchor.name}, open space</dd></div>
+      {map.corridors.length > 0 && <div><dt><span class="key key-corridor"></span></dt><dd>Geometry corridor (faster than open space)</dd></div>}
+      {map.border && <div><dt><span class="key key-border"></span></dt><dd>{map.border.name}</dd></div>}
+      {map.influence.length > 0 && <div><dt><span class="key key-region"></span></dt><dd>Sphere of influence (estimated extent)</dd></div>}
+    </dl>
+  </div>
+
+  <div class="tables">
+    <section aria-labelledby="systems-h">
+      <h2 id="systems-h">Systems</h2>
+      <ul class="system-list">
+        {map.systems.map((s) => (
+          <li data-sys-item={s.slug}>
+            <span class="dot" style={`background:${s.stars[0]!.color}`}></span>
+            {href(s.slug) ? <a href={href(s.slug)!}>{s.name}</a> : s.name}
+            {s.abbrev && <span class="abbrev"> ({s.abbrev})</span>}
+            {s.faction && <span class="muted"> · {s.faction}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+    <section aria-labelledby="times-h">
+      <h2 id="times-h">From {map.sector.anchor_label ?? anchor.name}</h2>
+      <table>
+        <thead><tr><th scope="col">System</th><th scope="col">Distance</th><th scope="col">Time at <span data-speed-label>{w5.label.toLowerCase()}</span></th></tr></thead>
+        <tbody>
+          {table.map(({ system, ly }) => (
+            <tr><th scope="row">{system.name}</th><td>{ly.toFixed(2)} ly</td><td data-ly={ly}>{formatDays(travelDays(ly, w5))}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      {map.offsector.length > 0 && <>
+        <h3>Beyond the sector</h3>
+        <ul class="offsector">{map.offsector.map((o) => <li>{o.name}: <span class="muted">{offsectorParts(o).map((p) => p.ly !== undefined ? <span data-ly={p.ly} data-fmt="long">{p.text}</span> : p.text)}</span></li>)}</ul>
+      </>}
+      {asset(map.art?.chart) && <p><a href={asset(map.art?.chart)!}>Printable chart (image)</a></p>}
+    </section>
+  </div>
+  <p class="muted small">Times use v = w<sup>10/3</sup> c over open space; impulse is taken as a quarter of light speed. Region extents and the Geometry's extent are estimates. Multiple-star systems are drawn symbolically.</p>
+</Layout>
+
+<script>
+  import { enhance } from '../../../scripts/sector-map.ts';
+  document.querySelectorAll<HTMLElement>('[data-sector-map]').forEach(enhance);
+</script>
+
+<style>
+  .lede { color: var(--muted); max-width: var(--max-content); }
+  /* JS reveals these (R-F-62); author display rules must not override [hidden]. */
+  [hidden] { display: none !important; }
+  /* The chart breaks out of the 980px page column (up to 1500px), centred. */
+  .sector-map {
+    --map-w: min(1500px, 100vw - 2 * var(--space-4));
+    width: var(--map-w);
+    margin: var(--space-5) 0 var(--space-5) calc((100% - var(--map-w)) / 2);
+  }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-items: end;
+    margin-bottom: var(--space-3); font-size: var(--fs-sm); color: var(--muted);
+  }
+  .controls label { display: flex; flex-direction: column; gap: var(--space-1); }
+  .controls select, .controls button {
+    font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); min-height: 44px;
+  }
+  .controls button { min-width: 44px; cursor: pointer; }
+  .controls button:hover, .controls select:hover { border-color: var(--link); }
+  .controls output { color: var(--fg); min-height: 1.5em; align-self: center; }
+  .zoom { display: flex; gap: var(--space-2); margin-left: auto; }
+
+  .stage { display: grid; gap: var(--space-4); }
+  @media (min-width: 1100px) { .stage:has(.detail:not([hidden])) { grid-template-columns: 1fr 320px; } }
+  .stage { align-items: start; }
+  .frame {
+    background: var(--map-bg); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    overflow: hidden; touch-action: none;
+  }
+  .frame:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  svg { display: block; width: 100%; height: auto; user-select: none; }
+  :global(.sector-map.enhanced) svg { cursor: grab; }
+  :global(.sector-map.dragging) svg { cursor: grabbing; }
+
+  .bg { fill: var(--map-bg); }
+  .art-geometry { mix-blend-mode: screen; }
+  .grid line { stroke: var(--map-grid); }
+  .grid .fine { stroke-width: 0.5; opacity: 0.35; }
+  .grid .major { stroke-width: 0.8; opacity: 0.6; }
+  .grid .box { fill: none; stroke: var(--map-box); stroke-width: 1.5; opacity: 0.8; }
+  .axis { fill: var(--muted); font-size: 10px; opacity: 0.7; }
+  .regions circle { stroke-width: 1.6; stroke-dasharray: 0.1 5; stroke-linecap: round; stroke-opacity: 0.7; fill-opacity: 0.06; }
+  .border { fill: none; stroke: var(--map-border); stroke-width: 1.6; stroke-dasharray: 10 7; opacity: 0.9; }
+  .lanes line { stroke: var(--map-lane); stroke-width: 1; stroke-dasharray: 5 4; opacity: 0.75; }
+  :global(.sector-map.has-selection) .lanes line { opacity: 0.25; }
+  .corridors .tube { fill: none; stroke: var(--map-corridor); stroke-width: 18; stroke-opacity: 0.1; stroke-linecap: round; }
+  .corridors .pulse {
+    fill: none; stroke: var(--map-corridor); stroke-width: 16; stroke-opacity: 0.35;
+    stroke-dasharray: 1.5 11; animation: corridor-pulse 2.4s linear infinite;
+  }
+  .corridors .core { fill: none; stroke: var(--map-corridor); stroke-width: 0.8; opacity: 0.6; }
+  .corridors .entry { fill: none; stroke: var(--map-corridor); stroke-width: 1.2; }
+  @keyframes corridor-pulse { to { stroke-dashoffset: -50; } }
+  @media (prefers-reduced-motion: reduce) { .corridors .pulse { animation: none; } }
+  .route.off { display: none; }
+  .route { stroke: var(--map-route); stroke-width: 2.5; stroke-linecap: round; }
+  .leaders line { stroke-width: 1; }
+  .pointers line { stroke: var(--muted); stroke-width: 1.5; }
+  .pointers polygon { fill: var(--muted); }
+  .sys .hit { fill: transparent; }
+  .sys .ring { fill: none; stroke: transparent; stroke-width: 1.5; }
+  .sys:focus-visible { outline: none; }
+  .sys:focus-visible .ring, .sys:hover .ring { stroke: var(--link); }
+  :global(.sys.selected) .ring { stroke: var(--map-route); stroke-width: 2; }
+  .labels text { paint-order: stroke; stroke: var(--map-halo); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
+  .lbl-system { fill: var(--fg); font-size: 17px; font-weight: 600; }
+  .lbl-anchor { fill: var(--map-corridor); font-size: 12px; }
+  .lbl-time { fill: var(--fg); font-size: 13px; font-weight: 600; }
+  .lbl-corridor { fill: var(--map-corridor); font-size: 10px; font-weight: 600; letter-spacing: 0.06em; }
+  .lbl-border { fill: var(--map-border); font-size: 10px; letter-spacing: 0.06em; }
+  .lbl-region { font-size: 12px; }
+  .lbl-off { fill: var(--fg); font-size: 12px; }
+  .lbl-off-dist { fill: var(--muted); font-size: 10px; }
+
+  .detail { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-4); font-size: var(--fs-sm); }
+  .detail h2 { margin: 0 0 var(--space-1); font-size: var(--fs-lg); }
+  .detail .faction { color: var(--muted); margin: 0 0 var(--space-3); }
+  .detail table { margin-top: var(--space-3); }
+  .detail caption { text-align: left; color: var(--muted); padding-bottom: var(--space-2); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-3) 0 0; font-size: var(--fs-sm); color: var(--muted); }
+  .legend div { display: flex; align-items: center; gap: var(--space-2); }
+  .legend dt, .legend dd { margin: 0; }
+  .key { display: inline-block; width: 44px; height: 10px; vertical-align: middle; }
+  .key-time { width: auto; height: auto; color: var(--fg); font-weight: 600; border-bottom: 1px dashed var(--map-lane); padding: 0 var(--space-1); }
+  .key-corridor { background: linear-gradient(90deg, var(--map-corridor) 0 2px, transparent 2px 9px) repeat-x, color-mix(in srgb, var(--map-corridor) 15%, transparent); background-size: 9px 100%, 100%; }
+  .key-border { height: 0; border-top: 2px dashed var(--map-border); }
+  .key-region { height: 0; border-top: 2px dotted var(--muted); }
+
+  .tables { display: grid; gap: var(--space-5); }
+  @media (min-width: 800px) { .tables { grid-template-columns: 1fr 1fr; } }
+  .system-list { list-style: none; padding: 0; }
+  .system-list li { margin: 0 0 var(--space-2); }
+  .dot { display: inline-block; width: 0.7em; height: 0.7em; border-radius: var(--radius-pill); margin-right: var(--space-2); }
+  .muted { color: var(--muted); }
+  .tables th[scope='row'], .detail :global(th[scope='row']) { text-transform: none; letter-spacing: 0; font-size: inherit; color: var(--fg); font-weight: 500; }
+  .small { font-size: var(--fs-sm); }
+  .offsector { padding-left: var(--space-5); }
+</style>

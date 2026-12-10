@@ -207,6 +207,28 @@ Split into a pre-launch minimum and a post-launch full version.
 
 **Size.** S. Half a day, most of it in Vercel dashboard clicks.
 
+### M7 — Sector map (post-v1)
+
+**Goal.** Players can explore the Persephone Sector map on the site: where things are, and how long it takes to get there at a chosen speed. ADR-0006.
+
+**Deliverables.**
+- `sync.ts` mirrors `images/maps/*.map.json` (R-F-03, R-F-60).
+- `src/lib/maps.ts`: map loader plus Zod schema, travel maths, slug-to-location matching.
+- `/encyclopedia/maps/` index and `/encyclopedia/maps/[id]/` page (R-F-61, R-F-62), with a server-rendered SVG map.
+- `src/scripts/sector-map.ts`: the JS enhancement (R-F-63).
+- Location pages link to the map (R-F-64); the Encyclopedia landing gets a Maps tile.
+- A fixture map in `fixtures/natg-vault/images/maps/` (placeholder content, per ADR-0005).
+- `--map-*` tokens in `theme.css`.
+
+**Exit criteria.**
+- `npm run build` passes against the fixtures and the real vault. A deliberately malformed map fails the build.
+- The page reads completely with JS disabled.
+- With JS, the speed selector changes every time shown. Persephone to Fenric's Star reads 3.61 ly and 6.2 d at warp 5. No corridor transit time appears anywhere.
+- Keyboard-only walkthrough: reach every system, select it, change speed, pan and zoom, with focus visible throughout.
+- `dist/` has no inline `<script>` and no third-party request (R-NF-14, R-NF-15).
+
+**Size.** M.
+
 ---
 
 ## Critical path summary

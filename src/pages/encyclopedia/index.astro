@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { getCollection } from 'astro:content';
+import { loadMaps } from '../../lib/maps.ts';
 
 const [npcs, factions, locations, starships, timelines] = await Promise.all([
   getCollection('npcs'),
@@ -18,17 +19,22 @@ const sections = [
   { href: '/encyclopedia/starships/', title: 'Starships', count: starships.length },
   { href: '/encyclopedia/timelines/', title: 'Timelines', count: timelines.length },
 ];
+// R-F-61: the Maps tile appears once at least one map is synced.
+const maps = await loadMaps();
+const tiles = maps.length
+  ? [...sections, { href: '/encyclopedia/maps/', title: 'Maps', count: maps.length, noun: ['chart', 'charts'] }]
+  : sections;
 ---
 <Layout title="Encyclopedia">
   <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Encyclopedia' }]} />
   <h1>Encyclopedia</h1>
   <p>World reference: people, places, ships, and events the crew has encountered.</p>
   <ul class="encyclopedia-tiles">
-    {sections.map((s) => (
+    {tiles.map((s) => (
       <li>
         <a href={s.href}>
           <h2>{s.title}</h2>
-          <p>{s.count} {s.count === 1 ? 'entry' : 'entries'}</p>
+          <p>{s.count} {('noun' in s ? s.noun : ['entry', 'entries'])[s.count === 1 ? 0 : 1]}</p>
         </a>
       </li>
     ))}
