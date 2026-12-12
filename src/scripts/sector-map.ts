@@ -5,7 +5,7 @@
  *
  * Click selects a system. Shift-click (or "Add to route") appends a stop.
  */
-import { DEFAULT_SPEED, speedById, travelDays, formatDays, formatLong, type Speed } from '../lib/travel.ts';
+import { DEFAULT_SPEED, speedById, travelDays, formatDays, formatLong, formatLongRange, type Speed } from '../lib/travel.ts';
 import { bestLeg, type Leg, type RouteCorridor } from '../lib/routes.ts';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -63,6 +63,10 @@ export function enhance(root: HTMLElement): void {
     page.querySelectorAll<HTMLElement | SVGElement>('[data-ly]').forEach((el) => {
       const d = travelDays(Number(el.getAttribute('data-ly')), speed);
       el.textContent = el.getAttribute('data-fmt') === 'long' ? formatLong(d) : formatDays(d);
+    });
+    page.querySelectorAll<HTMLElement | SVGElement>('[data-ly-range]').forEach((el) => {
+      const [a, b] = (el.getAttribute('data-ly-range') ?? '').split(',').map((v) => travelDays(Number(v), speed));
+      el.textContent = formatLongRange(a ?? 0, b ?? 0);
     });
     page.querySelectorAll('[data-speed-label]').forEach((el) => (el.textContent = speed.label.toLowerCase()));
     renderDetail();

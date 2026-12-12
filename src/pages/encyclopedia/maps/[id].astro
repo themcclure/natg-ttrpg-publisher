@@ -169,7 +169,7 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
             {L.texts.map((t) => (
               <text class={t.cls} x={t.x.toFixed(1)} y={t.y.toFixed(1)} text-anchor={t.anchor}
                 transform={t.rotate !== undefined ? `rotate(${t.rotate.toFixed(2)} ${t.x.toFixed(1)} ${t.y.toFixed(1)})` : undefined}
-                fill={t.color} data-ly={t.ly}>{t.parts ? t.parts.map((p) => p.ly !== undefined ? <tspan data-ly={p.ly} data-fmt="long">{p.text}</tspan> : p.text) : t.text}</text>
+                fill={t.color} data-ly={t.ly}>{t.parts ? t.parts.map((p) => p.range ? <tspan data-ly-range={p.range.join(',')}>{p.text}</tspan> : p.ly !== undefined ? <tspan data-ly={p.ly} data-fmt="long">{p.text}</tspan> : p.text) : t.text}</text>
             ))}
           </g>
         </svg>
@@ -253,7 +253,7 @@ for (let v = 1; v < Math.max(sw, sh); v++) (v % 5 ? gridFine : gridMajor).push(v
       </table>
       {map.offsector.length > 0 && <>
         <h3>Beyond the sector</h3>
-        <ul class="offsector">{map.offsector.map((o) => <li>{o.name}: <span class="muted">{offsectorParts(o).map((p) => p.ly !== undefined ? <span data-ly={p.ly} data-fmt="long">{p.text}</span> : p.text)}</span></li>)}</ul>
+        <ul class="offsector">{map.offsector.map((o) => <li>{o.name}: <span class="muted">{offsectorParts(o).map((p) => p.range ? <span data-ly-range={p.range.join(',')}>{p.text}</span> : p.ly !== undefined ? <span data-ly={p.ly} data-fmt="long">{p.text}</span> : p.text)}</span></li>)}</ul>
       </>}
       {asset(map.art?.chart) && <p><a href={asset(map.art?.chart)!}>Printable chart (image)</a></p>}
     </section>

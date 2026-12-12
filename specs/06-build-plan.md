@@ -207,7 +207,7 @@ Split into a pre-launch minimum and a post-launch full version.
 
 **Size.** S. Half a day, most of it in Vercel dashboard clicks.
 
-### M7 — Sector map (post-v1)
+### M7 — Sector map (post-v1) — approved 2026-12-12
 
 **Goal.** Players can explore the Persephone Sector map on the site: where things are, and how long it takes to get there at a chosen speed. ADR-0006.
 
@@ -224,7 +224,7 @@ Split into a pre-launch minimum and a post-launch full version.
 **Exit criteria.**
 - `npm run build` passes against the fixtures and the real vault. A deliberately malformed map fails the build.
 - The page reads completely with JS disabled.
-- With JS, the speed selector changes every time shown. Persephone to Fenric's Star reads 3.61 ly and 6.2 d at warp 5. No corridor transit time appears anywhere.
+- With JS, the speed selector changes every time shown. Persephone to Fenric's Star reads 3.61 ly and 6.2 d at warp 5. Corridor times include the speed factor; FS to VA reads 2.8 d at warp 5.
 - Keyboard-only walkthrough: reach every system, select it, change speed, pan and zoom, with focus visible throughout.
 - `dist/` has no inline `<script>` and no third-party request (R-NF-14, R-NF-15).
 

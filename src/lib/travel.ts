@@ -47,6 +47,12 @@ export function formatLong(d: number): string {
   return `${(d / DAYS_PER_YEAR).toFixed(1)} yr`;
 }
 
+/** A long-trip range in one unit when it runs to years ("1.4–2.1 yr"), as the printed chart does. */
+export function formatLongRange(a: number, b: number): string {
+  if (b >= 730) return `${(a / DAYS_PER_YEAR).toFixed(1)}–${(b / DAYS_PER_YEAR).toFixed(1)} yr`;
+  return `${formatLong(a)}–${formatLong(b)}`;
+}
+
 export function distance(a: readonly number[], b: readonly number[]): number {
   return Math.hypot((a[0] ?? 0) - (b[0] ?? 0), (a[1] ?? 0) - (b[1] ?? 0));
 }

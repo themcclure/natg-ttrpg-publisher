@@ -1,6 +1,6 @@
 # ADR-0006 — Interactive sector map
 
-**Status:** Proposed (2026-12-09)
+**Status:** Accepted (2026-12-12)
 **Date:** 2026-12-09
 
 ## Context

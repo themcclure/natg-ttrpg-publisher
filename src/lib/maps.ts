@@ -10,7 +10,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { z } from 'zod';
-import { distance, formatDays, formatLong, speedById, travelDays, DEFAULT_SPEED } from './travel.ts';
+import { distance, formatDays, formatLong, formatLongRange, speedById, travelDays, DEFAULT_SPEED } from './travel.ts';
 import { bestLeg, corridorRun, type RouteCorridor } from './routes.ts';
 
 const assetsRoot = resolve(process.cwd(), 'public/_assets');
@@ -107,15 +107,18 @@ export const UNITS_PER_LY = 40;
 type Pt = [number, number];
 type Box = [number, number, number, number];
 
-export interface TextItem { x: number; y: number; text: string; cls: string; anchor: 'start' | 'middle' | 'end'; rotate?: number; ly?: number; color?: string; parts?: { text: string; ly?: number }[] }
+export interface TextItem { x: number; y: number; text: string; cls: string; anchor: 'start' | 'middle' | 'end'; rotate?: number; ly?: number; color?: string; parts?: Part[] }
+
+/** A text run; ly (or range) marks a travel time the client retimes. */
+export interface Part { text: string; ly?: number; range?: [number, number] }
 
 /** "50 ly · 12.2 wk" as text parts; the time parts carry ly so the client can retime them. */
-export function offsectorParts(o: SectorMap['offsector'][number]): { text: string; ly?: number }[] {
+export function offsectorParts(o: SectorMap['offsector'][number]): Part[] {
   const d = o.distance_ly;
   if (d === undefined) return [{ text: o.distance }];
   const w5 = speedById(DEFAULT_SPEED);
   if (Array.isArray(d)) {
-    return [{ text: `${d[0]}–${d[1]} ly · ` }, { text: formatLong(travelDays(d[0], w5)), ly: d[0] }, { text: ' – ' }, { text: formatLong(travelDays(d[1], w5)), ly: d[1] }];
+    return [{ text: `${d[0]}–${d[1]} ly · ` }, { text: formatLongRange(travelDays(d[0], w5), travelDays(d[1], w5)), range: [d[0], d[1]] }];
   }
   return [{ text: `${d % 1 ? '~' + Math.round(d) : d} ly · ` }, { text: formatLong(travelDays(d, w5)), ly: d }];
 }

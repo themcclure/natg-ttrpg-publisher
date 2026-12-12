@@ -3,7 +3,7 @@
   "title": "Persephone Sector",
   "meta": {
     "audience": "player",
-    "generated": "2026-12-10",
+    "generated": "2026-12-12",
     "units": "light-years; days at warp factor (v = w^(10/3) c)",
     "warps": [
       1.5,
